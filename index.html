@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jobbsøk-dag – Briga HORECA Workshop</title>
+<style>
+  :root{
+    --teal:#018EAA; --teal-dark:#02708A; --teal-soft:#E3F2F5; --teal-border:#BBDDE5;
+    --ink:#1E2B31; --muted:#5A6B72; --paper:#FFFFFF; --bg:#F4F8F9;
+    --uk:#7A6020; --uk-bg:#FBF6E9;
+    --green:#2E7D52; --green-bg:#EDF6F0; --green-border:#C6E2D2;
+    --amber:#B07415; --red:#B03A2E;
+    --grey-bg:#F1F3F4; --line:#D9E2E5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:16px;}
+  a{color:var(--teal-dark);}
+
+  /* Top bar */
+  .topbar{background:linear-gradient(135deg, var(--teal-dark), var(--teal)); color:#fff; padding:14px 20px;}
+  .topbar-inner{max-width:860px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .brand{font-size:12px; letter-spacing:3px; font-weight:bold; opacity:.92;}
+  .topbar h1{font-size:20px; font-weight:bold;}
+  .uk-toggle{margin-left:auto; font-size:12.5px; border:1px solid rgba(255,255,255,.7); color:#fff; background:transparent; border-radius:6px; padding:5px 10px; cursor:pointer; font-weight:bold;}
+  .uk-toggle:hover{background:rgba(255,255,255,.15);}
+  body.hide-uk .uk{display:none !important;}
+
+  /* Step tabs */
+  nav.steps{position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:2px solid var(--teal); box-shadow:0 2px 8px rgba(0,0,0,.07);}
+  .steps-inner{max-width:860px; margin:0 auto; padding:6px 12px; display:flex; align-items:stretch; gap:4px; overflow-x:auto;}
+  .tab{flex:1; min-width:54px; border:none; background:transparent; font-family:Arial,sans-serif; font-size:12.5px; font-weight:bold; color:var(--muted); padding:7px 6px; border-radius:7px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; white-space:nowrap;}
+  .tab .dot{width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; background:#fff;}
+  .tab:hover{background:var(--teal-soft); color:var(--teal-dark);}
+  .tab.active{background:var(--teal); color:#fff;}
+  .tab.active .dot{border-color:#fff; background:rgba(255,255,255,.2); color:#fff;}
+  .tab.done .dot{background:var(--green); border-color:var(--green); color:#fff;}
+  .progress-track{height:5px; background:var(--line);}
+  .progress-fill{height:100%; width:0%; background:var(--green); transition:width .4s;}
+
+  /* Pages */
+  .wrap{max-width:860px; margin:0 auto; padding:0 20px 70px;}
+  .page{display:none;}
+  .page.active{display:block; animation:fadein .25s;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .page-head{margin:26px 0 6px; display:flex; align-items:center; gap:14px;}
+  .page-head .num{width:44px; height:44px; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:bold; flex:none;}
+  .page-head h2{font-size:26px; color:var(--teal-dark); line-height:1.15;}
+  .page-head .uk-sub{display:block; font-size:14.5px; font-weight:normal;}
+
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-top:16px;}
+  h3{font-size:17px; color:var(--teal-dark); margin:18px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--teal-soft);}
+  h3:first-child{margin-top:0;}
+  h4{font-size:15px; margin:14px 0 6px;}
+  p{margin:8px 0;}
+  .uk{color:var(--uk); font-style:italic;}
+  p.uk{font-size:14.5px; margin-top:2px;}
+  ul.plain{margin:8px 0 8px 22px;}
+  ul.plain li{margin:5px 0;}
+
+  /* Link cards */
+  .linkcards{display:flex; gap:12px; flex-wrap:wrap; margin:12px 0;}
+  a.linkcard{flex:1; min-width:230px; display:block; text-decoration:none; border:2px solid var(--teal); border-radius:10px; padding:14px 16px; background:#fff;}
+  a.linkcard:hover{background:var(--teal-soft);}
+  a.linkcard .lc-name{font-size:17px; font-weight:bold; color:var(--teal-dark);}
+  a.linkcard .lc-desc{font-size:13.5px; color:var(--ink); margin-top:3px;}
+  a.linkcard .lc-desc .uk{display:block; font-size:12.5px;}
+  a.linkcard .lc-go{display:inline-block; margin-top:7px; font-size:12px; font-weight:bold; color:#fff; background:var(--teal); border-radius:12px; padding:3px 11px;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;}
+  a.chip{text-decoration:none; font-size:13.5px; font-weight:bold; color:var(--teal-dark); border:1.5px solid var(--teal-border); background:var(--teal-soft); border-radius:16px; padding:5px 13px;}
+  a.chip:hover{background:var(--teal); color:#fff;}
+  .minor{font-size:14px; color:var(--muted); margin-top:8px;}
+
+  /* Tables */
+  table.vocab{width:100%; border-collapse:collapse; margin:12px 0; font-size:15px;}
+  table.vocab th{background:var(--teal); color:#fff; text-align:left; padding:8px 12px; font-size:14px;}
+  table.vocab td{padding:7px 12px; border:1px solid var(--line); vertical-align:top;}
+  table.vocab td:first-child{background:var(--teal-soft); font-weight:bold; width:46%;}
+  table.vocab td:last-child{background:var(--uk-bg); color:var(--uk); font-style:italic;}
+  table.vocab tr:nth-child(even) td:first-child{background:#D6EBF0;}
+  body.hide-uk table.vocab td.ukcell, body.hide-uk table.vocab th.ukcell{display:none;}
+  body.hide-uk table.vocab td:first-child{width:100%;}
+
+  /* Boxes */
+  .infobox{background:var(--teal-soft); border:1px solid var(--teal-border); border-left:5px solid var(--teal); border-radius:6px; padding:13px 16px; margin:14px 0;}
+  .infobox .label{font-size:12px; font-weight:bold; letter-spacing:1.2px; color:var(--teal-dark); text-transform:uppercase; display:block; margin-bottom:4px;}
+  .safetybox{background:#FFF6F2; border:1px solid #F1C8BC; border-left:5px solid var(--red); border-radius:6px; padding:13px 16px; margin:14px 0;}
+  .safetybox .label{font-size:12px; font-weight:bold; letter-spacing:1.2px; color:var(--red); text-transform:uppercase; display:block; margin-bottom:4px;}
+  .tipbox{background:#FFFBED; border:1px solid #EED9A6; border-left:5px solid var(--amber); border-radius:6px; padding:13px 16px; margin:14px 0;}
+  .tipbox .label{font-size:12px; font-weight:bold; letter-spacing:1.2px; color:var(--amber); text-transform:uppercase; display:block; margin-bottom:4px;}
+  .mini-phrase{display:inline-block; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px 10px; margin:3px 4px 3px 0; font-size:13.5px;}
+  .log-table input{border:none; border-bottom:1px solid var(--line); border-radius:0; padding:5px 4px; font-size:13.5px;}
+  .log-table input:focus{outline:1px solid var(--teal); border-radius:4px;}
+  .exercise{background:var(--green-bg); border:1px solid var(--green-border); border-left:5px solid var(--green); border-radius:6px; padding:15px 18px; margin:16px 0;}
+  .exercise .label{font-size:12px; font-weight:bold; letter-spacing:1.2px; color:var(--green); text-transform:uppercase; display:block; margin-bottom:6px;}
+  .dialog{background:var(--grey-bg); border-left:5px solid var(--muted); border-radius:6px; padding:14px 18px; margin:14px 0; font-size:15px;}
+  .dialog p{margin:6px 0;}
+
+  /* Job ads */
+  details.ad{border:1px solid var(--line); border-radius:8px; margin:10px 0; background:#fff;}
+  details.ad summary{cursor:pointer; padding:13px 16px; font-weight:bold; font-size:15.5px; color:var(--teal-dark); list-style:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  details.ad summary::before{content:"+"; width:22px; height:22px; border-radius:50%; background:var(--teal); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex:none;}
+  details.ad[open] summary::before{content:"–";}
+  details.ad summary .tag{margin-left:auto; font-size:12px; font-weight:normal; background:var(--teal-soft); color:var(--teal-dark); border-radius:12px; padding:3px 10px; white-space:nowrap;}
+  .ad-body{padding:4px 18px 16px; border-top:1px solid var(--line); font-size:15px;}
+  .ad-body h5{font-size:14px; color:var(--teal-dark); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.6px;}
+  .ad-body ul{margin:4px 0 4px 20px;}
+  .krav-ma{color:var(--green); font-weight:bold;} .krav-onsket{color:var(--amber); font-weight:bold;}
+
+  /* Forms / builders */
+  .builder{border:2px solid var(--teal-border); border-radius:8px; padding:18px; margin:14px 0; background:#FBFDFE;}
+  .frow{display:flex; gap:12px; flex-wrap:wrap; margin:8px 0;}
+  .field{flex:1; min-width:190px;}
+  .field.small{flex:0 0 140px; min-width:130px;}
+  label{display:block; font-size:13px; font-weight:bold; margin-bottom:3px; color:var(--ink);}
+  label .uk{font-weight:normal; font-size:12px;}
+  input[type=text], input[type=url], textarea, select{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-family:Arial, sans-serif; font-size:14.5px; background:#fff; color:var(--ink);}
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--teal); border-color:var(--teal);}
+  textarea{resize:vertical;}
+  .hint{font-size:12.5px; color:var(--muted); margin-top:3px;}
+  .hint .uk{font-size:12px;}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center;}
+  button.action{background:var(--teal); color:#fff; border:none; border-radius:6px; padding:10px 18px; font-size:14.5px; font-weight:bold; cursor:pointer; font-family:Arial, sans-serif;}
+  button.action:hover{background:var(--teal-dark);}
+  button.ghost{background:#fff; color:var(--teal-dark); border:1.5px solid var(--teal); border-radius:6px; padding:9px 16px; font-size:14px; font-weight:bold; cursor:pointer; font-family:Arial, sans-serif;}
+  button.ghost:hover{background:var(--teal-soft);}
+  button.addbtn{background:#fff; color:var(--green); border:1.5px dashed var(--green); border-radius:6px; padding:7px 14px; font-size:13.5px; font-weight:bold; cursor:pointer; font-family:Arial, sans-serif; margin-top:6px;}
+  button.addbtn:hover{background:var(--green-bg);}
+  button.delbtn{background:transparent; color:var(--red); border:none; font-size:13px; font-weight:bold; cursor:pointer; padding:4px 6px; font-family:Arial,sans-serif;}
+  .msg{font-size:13px; font-weight:bold;}
+  .msg.ok{color:var(--green);} .msg.err{color:var(--red);}
+
+  /* Entry rows (dynamic) */
+  .entrybox{border:1px solid var(--line); border-radius:8px; background:#fff; padding:12px 14px 10px; margin:8px 0; position:relative;}
+  .entrybox .delbtn{position:absolute; top:8px; right:8px;}
+
+  /* Preview */
+  .preview{margin-top:16px; border:1px solid var(--line); border-radius:8px; background:#fff; padding:24px 28px; font-size:15px;}
+  .preview .placeholder{color:var(--muted); font-style:italic; font-size:14px;}
+  .preview h2.cv-name{font-size:23px; color:var(--teal-dark); border-bottom:3px solid var(--teal); padding-bottom:6px; margin-bottom:4px;}
+  .preview .cv-contact{font-size:13.5px; color:var(--muted); margin-bottom:12px;}
+  .preview h3.cv-h{font-size:14.5px; text-transform:uppercase; letter-spacing:1px; color:var(--teal-dark); border-bottom:1px solid var(--line); margin:14px 0 6px; padding-bottom:2px;}
+  .preview p{margin:5px 0;}
+  .preview .entry{margin:8px 0;}
+  .preview .entry .e-head{font-weight:bold;}
+  .preview .entry .e-sub{font-size:13.5px; color:var(--muted);}
+
+  /* Job list */
+  .jobrow{border:1px solid var(--line); border-radius:8px; background:#fff; padding:12px 14px; margin:8px 0;}
+  .jobrow .jr-top{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:6px;}
+  .jobrow .jr-top label{margin:0; font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:normal;}
+  .jobrow input[type=checkbox], .jobrow input[type=radio]{accent-color:var(--green); width:16px; height:16px; cursor:pointer;}
+  .jobrow.applied{background:var(--green-bg); border-color:var(--green-border);}
+
+  /* Checklists */
+  .check-item{display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border:1px solid var(--line); border-radius:6px; margin:6px 0; background:#fff; cursor:pointer;}
+  .check-item input{margin-top:3px; width:17px; height:17px; accent-color:var(--green); flex:none; cursor:pointer;}
+  .check-item.checked{background:var(--green-bg); border-color:var(--green-border);}
+  .check-item .t{font-size:14.5px;}
+  .check-item .t .uk{display:block; font-size:13px;}
+
+  .done-row{margin-top:18px; padding:14px 16px; border-radius:8px; background:var(--grey-bg); border:1px solid var(--line); display:flex; align-items:center; gap:12px;}
+  .done-row input{width:20px; height:20px; accent-color:var(--green); cursor:pointer; flex:none;}
+  .done-row label{font-size:15px; margin:0; cursor:pointer;}
+  .done-row.checked{background:var(--green-bg); border-color:var(--green);}
+
+  /* Phone scripts */
+  .script-line{display:flex; gap:10px; margin:8px 0; align-items:flex-start;}
+  .script-line .who{flex:0 0 92px; font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:.5px; padding:5px 8px; border-radius:5px; text-align:center; margin-top:2px;}
+  .who.you{background:var(--teal); color:#fff;} .who.them{background:var(--grey-bg); color:var(--muted); border:1px solid var(--line);}
+  .script-line .text{flex:1; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 12px; font-size:15px;}
+  .script-line .text .uk{display:block; font-size:13px; margin-top:2px;}
+
+  /* Pager */
+  .pager{display:flex; justify-content:space-between; gap:12px; margin-top:22px;}
+  .pager button{font-size:15px;}
+  .pager .spacer{flex:1;}
+
+  .final-banner{display:none; margin-top:16px; background:var(--green); color:#fff; border-radius:8px; padding:18px 22px; font-size:16px;}
+  .final-banner.show{display:block;}
+  .final-banner strong{font-size:19px; display:block; margin-bottom:4px;}
+  .final-banner .uk{color:#fff; opacity:.9;}
+
+  /* Start page */
+  .start-goal{background:var(--paper); border:2px solid var(--teal); border-radius:10px; padding:18px 22px; margin-top:20px;}
+  .start-goal strong{color:var(--teal-dark); font-size:17px;}
+  .start-steps{margin:14px 0 0;}
+  .start-steps .ss{display:flex; gap:12px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--teal-soft);}
+  .start-steps .ss:last-child{border-bottom:none;}
+  .start-steps .ss .n{width:28px; height:28px; border-radius:50%; background:var(--teal-soft); color:var(--teal-dark); font-weight:bold; display:flex; align-items:center; justify-content:center; flex:none; font-size:14px;}
+  .start-steps .ss .t{font-size:15px;}
+  .start-steps .ss .t .uk{display:block; font-size:13.5px;}
+
+  /* Schedule */
+  table.plan{width:100%; border-collapse:collapse; font-size:14.5px; margin:14px 0 4px;}
+  table.plan th{background:var(--teal); color:#fff; text-align:left; padding:8px 12px; font-size:13px; text-transform:uppercase; letter-spacing:.5px;}
+  table.plan td{padding:8px 12px; border:1px solid var(--line); vertical-align:top;}
+  table.plan td.where{width:120px; font-weight:bold; color:var(--teal-dark); white-space:nowrap;}
+  table.plan td.time{width:110px; white-space:nowrap; color:var(--muted); font-weight:bold;}
+  table.plan tr.lunsj td{background:var(--uk-bg); color:var(--amber); font-weight:bold; text-align:center; letter-spacing:1px;}
+  table.plan tr.egentid td.where{color:var(--green);}
+  @media (max-width:640px){
+    table.plan, table.plan tbody, table.plan tr, table.plan td{display:block; width:100%;}
+    table.plan thead{display:none;}
+    table.plan tr{border:1px solid var(--line); border-radius:8px; margin-bottom:8px; padding:6px 4px;}
+    table.plan td{border:none; padding:3px 12px;}
+    table.plan td.where{color:var(--teal-dark);}
+    table.plan tr.lunsj td{text-align:left;}
+  }
+
+  footer{margin-top:46px; text-align:center; font-size:13px; color:var(--muted);}
+  footer .brandline{color:var(--teal-dark); font-weight:bold; letter-spacing:2px;}
+
+  @media (max-width:640px){
+    .page-head h2{font-size:21px;}
+    .tab .lbl{display:none;}
+    .card{padding:15px;}
+    .preview{padding:16px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div><div class="brand">BRIGA HORECA</div><h1>Jobbsøk-dag</h1></div>
+    <button class="uk-toggle" id="ukToggle" onclick="toggleUk()">Skjul ukrainsk</button>
+  </div>
+</div>
+
+<nav class="steps">
+  <div class="steps-inner">
+    <button class="tab" data-page="start" onclick="showPage('start')"><span class="dot">●</span><span class="lbl">Start</span></button>
+    <button class="tab" data-page="del1" onclick="showPage('del1')"><span class="dot">1</span><span class="lbl">Finne jobb</span></button>
+    <button class="tab" data-page="del2" onclick="showPage('del2')"><span class="dot">2</span><span class="lbl">CV</span></button>
+    <button class="tab" data-page="del3" onclick="showPage('del3')"><span class="dot">3</span><span class="lbl">Søknad</span></button>
+    <button class="tab" data-page="del4" onclick="showPage('del4')"><span class="dot">4</span><span class="lbl">Sende</span></button>
+    <button class="tab" data-page="del5" onclick="showPage('del5')"><span class="dot">5</span><span class="lbl">Ringe</span></button>
+    <button class="tab" data-page="maal" onclick="showPage('maal')"><span class="dot">★</span><span class="lbl">Mål</span></button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</nav>
+
+<div class="wrap">
+
+<!-- ===================== START ===================== -->
+<div class="page" id="page-start">
+  <div class="page-head"><h2>Velkommen til Jobbsøk-dagen<span class="uk-sub uk">Ласкаво просимо на День пошуку роботи</span></h2></div>
+  <div class="card">
+    <p>I dag går vi gjennom hele jobbsøk-prosessen – steg for steg, ett steg om gangen. Bruk fanene øverst eller knappene nederst for å gå videre.</p>
+    <p class="uk">Сьогодні ми пройдемо весь процес пошуку роботи – крок за кроком, по одному кроку за раз. Користуйтеся вкладками вгорі або кнопками внизу, щоб рухатися далі.</p>
+    <div class="start-goal">
+      <strong>Dagens mål: 1 sendt søknad på en stilling – eller en åpen søknad.</strong>
+      <p class="uk" style="margin:4px 0 0;">Мета дня: 1 надіслана заявка на вакансію – або відкрита заявка (åpen søknad).</p>
+    </div>
+    <div class="tipbox">
+      <span class="label">Tre nivåer for dagen</span>
+      <p style="margin:0;"><strong>Minimum:</strong> én jobb funnet + CV ferdig + søknadsutkast. <strong>Fullt mål:</strong> søknaden er sendt. <strong>Ekstra:</strong> telefonmanus og oppfølgingsplan.</p>
+      <p class="uk" style="margin:4px 0 0;"><strong>Мінімум:</strong> одна вакансія знайдена + CV готове + чернетка заявки. <strong>Повна ціль:</strong> заявку надіслано. <strong>Додатково:</strong> сценарій дзвінка і план подальших дій.</p>
+    </div>
+    <div class="start-steps">
+      <div class="ss"><span class="n">1</span><span class="t"><strong>Finne jobb</strong> – søk på nett og velg 1–3 stillinger. <span class="uk">Знайти роботу – пошук в інтернеті, оберіть 1–3 вакансії.</span></span></div>
+      <div class="ss"><span class="n">2</span><span class="t"><strong>CV</strong> – lag en ferdig CV (PDF/Word). <span class="uk">CV – створіть готове резюме (PDF/Word).</span></span></div>
+      <div class="ss"><span class="n">3</span><span class="t"><strong>Søknad</strong> – skriv en kort søknad med STAR. <span class="uk">Заявка – напишіть короткий супровідний лист за методом STAR.</span></span></div>
+      <div class="ss"><span class="n">4</span><span class="t"><strong>Sende</strong> – send via e-post eller rekrutteringsportal. <span class="uk">Надіслати – через e-mail або портал рекрутингу.</span></span></div>
+      <div class="ss"><span class="n">5</span><span class="t"><strong>Ringe</strong> – øv på å følge opp på telefon. <span class="uk">Подзвонити – потренуйтеся нагадати про себе телефоном.</span></span></div>
+    </div>
+    <p style="margin-top:14px;"><strong>For alle HORECA-yrker:</strong> Renholder • Resepsjonist • Resepsjonsvert • Servitør • Barista • Bartender • Hovmester • Kjøkkenassistent • Kantinemedarbeider • Kokk</p>
+
+    <h3 style="margin-top:22px;">Dagens plan <span class="uk" style="font-weight:normal;">/ План дня</span></h3>
+    <table class="plan">
+      <thead>
+        <tr><th>Hvor <span class="uk ukcell">/ Де</span></th><th>Tid <span class="uk ukcell">/ Час</span></th><th>Tema <span class="uk ukcell">/ Тема</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="where">Klasserom</td><td class="time">08:15–09:00</td><td>Finne jobb + CV <span class="uk">/ Пошук роботи + CV</span></td></tr>
+        <tr><td class="where">Klasserom</td><td class="time">09:15–10:00</td><td>CV <span class="uk">/ Резюме</span></td></tr>
+        <tr><td class="where">Klasserom</td><td class="time">10:15–11:00</td><td>Søknad + litt om å sende søknaden <span class="uk">/ Заявка + трохи про надсилання</span></td></tr>
+        <tr class="egentid"><td class="where">Egentid</td><td class="time">11:15–12:00</td><td>Selvstendig arbeid – redigere søknaden <span class="uk">/ Самостійна робота – редагування заявки</span></td></tr>
+        <tr class="lunsj"><td colspan="3">LUNSJ 12:00–12:45</td></tr>
+        <tr><td class="where">Klasserom</td><td class="time">12:45–13:45</td><td>Sende søknaden • Ringe eller møte opp • Avslutning <span class="uk">/ Надсилання заявки • Дзвінок або візит • Завершення</span></td></tr>
+      </tbody>
+    </table>
+
+    <p class="hint">Det du skriver, lagres automatisk i denne nettleseren. <span class="uk">Те, що ви пишете, автоматично зберігається в цьому браузері.</span></p>
+  </div>
+  <div class="pager"><span class="spacer"></span><button class="action" onclick="showPage('del1')">Start del 1 →</button></div>
+</div>
+
+<!-- ===================== DEL 1 ===================== -->
+<div class="page" id="page-del1">
+  <div class="page-head"><span class="num">1</span><h2>Finne jobb<span class="uk-sub uk">Пошук роботи та аналіз вимог</span></h2></div>
+
+  <div class="card">
+    <h3>Her finner du jobbene</h3>
+    <p class="uk">Тут ви знайдете вакансії</p>
+    <div class="linkcards">
+      <a class="linkcard" href="https://arbeidsplassen.nav.no" target="_blank" rel="noopener">
+        <span class="lc-name">arbeidsplassen.nav.no</span>
+        <span class="lc-desc">NAV sin offisielle jobbportal. Alle typer stillinger.<span class="uk">Офіційний портал NAV. Усі типи вакансій.</span></span>
+        <span class="lc-go">Åpne →</span>
+      </a>
+      <a class="linkcard" href="https://www.finn.no/job" target="_blank" rel="noopener">
+        <span class="lc-name">finn.no/job</span>
+        <span class="lc-desc">Norges største markedsplass. Flest stillinger i hotell og restaurant.<span class="uk">Найбільший сайт оголошень у Норвегії. Найбільше вакансій у готелях і ресторанах.</span></span>
+        <span class="lc-go">Åpne →</span>
+      </a>
+    </div>
+    <h4>Bedriftenes egne karrieresider <span class="uk" style="font-weight:normal;">/ Кар'єрні сторінки компаній</span></h4>
+    <p style="margin-top:2px;">De store kjedene legger ut mange stillinger på egne sider – se etter «Jobb» eller «Karriere» i menyen:</p>
+    <p class="uk">Великі мережі публікують багато вакансій на власних сайтах – шукайте «Jobb» або «Karriere» в меню:</p>
+    <div class="chips">
+      <a class="chip" href="https://www.scandichotels.no" target="_blank" rel="noopener">Scandic</a>
+      <a class="chip" href="https://www.thonhotels.no" target="_blank" rel="noopener">Thon Hotels</a>
+      <a class="chip" href="https://www.strawberryhotels.com" target="_blank" rel="noopener">Strawberry</a>
+      <a class="chip" href="https://www.no.issworld.com" target="_blank" rel="noopener">ISS</a>
+      <a class="chip" href="https://4service.no" target="_blank" rel="noopener">4Service</a>
+    </div>
+    <p class="minor">Andre muligheter: jobbnorge.no (offentlige stillinger), LinkedIn – eller gå rett innom med CV-en din. <span class="uk">Інші можливості: jobbnorge.no (державний сектор), LinkedIn – або просто зайдіть особисто зі своїм CV.</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Slik leser du en stillingsannonse</h3>
+    <p class="uk">Як читати оголошення про роботу</p>
+    <table class="vocab">
+      <tr><th>Norsk</th><th class="ukcell">Українська</th></tr>
+      <tr><td>stillingsannonse</td><td class="ukcell">оголошення про вакансію</td></tr>
+      <tr><td>arbeidsoppgaver</td><td class="ukcell">робочі обов'язки</td></tr>
+      <tr><td>kvalifikasjoner / krav</td><td class="ukcell">кваліфікації / вимоги</td></tr>
+      <tr><td>må ha (krav)</td><td class="ukcell">обов'язково (вимога)</td></tr>
+      <tr><td>ønskelig / det er en fordel</td><td class="ukcell">бажано / буде перевагою</td></tr>
+      <tr><td>personlige egenskaper</td><td class="ukcell">особисті якості</td></tr>
+      <tr><td>heltid / deltid (60 %)</td><td class="ukcell">повна / часткова зайнятість (60 %)</td></tr>
+      <tr><td>fast stilling / vikariat</td><td class="ukcell">постійна посада / тимчасова заміна</td></tr>
+      <tr><td>skift / turnus</td><td class="ukcell">змінний графік</td></tr>
+      <tr><td>søknadsfrist</td><td class="ukcell">кінцевий термін подачі заявки</td></tr>
+      <tr><td>snarest / etter avtale</td><td class="ukcell">якомога швидше / за домовленістю</td></tr>
+      <tr><td>tiltredelse</td><td class="ukcell">дата початку роботи</td></tr>
+      <tr><td>kontaktperson</td><td class="ukcell">контактна особа</td></tr>
+      <tr><td>«Søk her» / søk via lenken</td><td class="ukcell">«Подати заявку тут» / подача через посилання</td></tr>
+    </table>
+    <div class="infobox">
+      <span class="label">Viktig å vite</span>
+      <p style="margin:0;"><strong>Krav</strong> (må ha) er ikke det samme som <strong>ønskelig</strong> (fint å ha). Hvis du har 60–70 % av kvalifikasjonene – søk!</p>
+      <p class="uk" style="margin:4px 0 0;">«Krav» (обов'язково) – це не те саме, що «ønskelig» (бажано). Якщо ви відповідаєте 60–70 % вимог – подавайтеся!</p>
+    </div>
+    <div class="safetybox">
+      <span class="label">Vær forsiktig med falske jobber</span>
+      <p style="margin:0;">En seriøs arbeidsgiver ber deg ikke betale penger for å få jobb. Ikke send kopi av pass, bankkort eller BankID i første kontakt. Spør veileder hvis du er usikker.</p>
+      <p class="uk" style="margin:4px 0 0;">Серйозний роботодавець не просить гроші за роботу. Не надсилайте копію паспорта, банківської картки або BankID при першому контакті. Запитайте консультанта, якщо ви не впевнені.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tre eksempel-annonser (mock)</h3>
+    <p>Finner du ingen ekte annonse i dag? Bruk en av disse. Bedriftene er ikke ekte.</p>
+    <p class="uk">Не знайшли справжнє оголошення сьогодні? Використайте одне з цих. Компанії вигадані.</p>
+
+    <details class="ad">
+      <summary>Renholder – Fjordhotellet Bergen AS <span class="tag">Deltid 60 %</span></summary>
+      <div class="ad-body">
+        <h5>Om stillingen</h5>
+        <p>Fjordhotellet Bergen søker renholder til vårt housekeeping-team. Deltid 60 %, dagvakter kl. 08–15, også noen helger. Tiltredelse: snarest.</p>
+        <h5>Arbeidsoppgaver</h5>
+        <ul><li>Rengjøring av hotellrom og bad</li><li>Skifte sengetøy og håndklær</li><li>Etterfylle rekvisita på rommene</li><li>Melde fra om feil og mangler (romstatus)</li></ul>
+        <h5>Kvalifikasjoner</h5>
+        <ul>
+          <li><span class="krav-ma">Krav:</span> Du forstår enkel norsk eller engelsk</li>
+          <li><span class="krav-ma">Krav:</span> Du kan jobbe effektivt og selvstendig</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Erfaring fra renhold eller hotell</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Kjennskap til renholdsmidler og HMS</li>
+        </ul>
+        <h5>Søknad</h5>
+        <p>Søknadsfrist: snarest. Send CV og søknad til kontaktperson Kari Nilsen, husøkonom: <strong>kari.nilsen@fjordhotellet-eksempel.no</strong>, tlf. 55 00 00 01.</p>
+      </div>
+    </details>
+
+    <details class="ad">
+      <summary>Servitør – Kafé Bryggekanten AS <span class="tag">Heltid</span></summary>
+      <div class="ad-body">
+        <h5>Om stillingen</h5>
+        <p>Kafé Bryggekanten i sentrum søker serviceinnstilt servitør i 100 % fast stilling. Turnus med kvelder og helger.</p>
+        <h5>Arbeidsoppgaver</h5>
+        <ul><li>Ta imot gjester og ta opp bestillinger</li><li>Servere mat og drikke</li><li>Betjene kasse og kortterminal</li><li>Rydde og dekke bord, enkel barista-jobb</li></ul>
+        <h5>Kvalifikasjoner</h5>
+        <ul>
+          <li><span class="krav-ma">Krav:</span> Norsk på A2-nivå eller høyere</li>
+          <li><span class="krav-ma">Krav:</span> Serviceinnstilt og smilende</li>
+          <li><span class="krav-ma">Krav:</span> Kan jobbe kvelder og helger</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Erfaring fra kafé, restaurant eller bar</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Kjennskap til kassasystem</li>
+        </ul>
+        <h5>Søknad</h5>
+        <p>Søknadsfrist: snarest. Søk via «Søk her»-knappen i annonsen (rekrutteringsportal). Kontaktperson: daglig leder Ola Berg, tlf. 55 00 00 02.</p>
+      </div>
+    </details>
+
+    <details class="ad">
+      <summary>Kjøkkenassistent – Nordlys Kantine AS <span class="tag">Heltid, man–fre</span></summary>
+      <div class="ad-body">
+        <h5>Om stillingen</h5>
+        <p>Nordlys Kantine driver personalkantiner for kontorbedrifter. Vi søker kjøkkenassistent i 100 % stilling. Arbeidstid: mandag–fredag kl. 07–15. Ingen helger!</p>
+        <h5>Arbeidsoppgaver</h5>
+        <ul><li>Forberede salater, smørbrød og varmmat</li><li>Fylle på buffet og holde den ryddig</li><li>Oppvask og renhold på kjøkkenet</li><li>Følge hygienerutiner (IK-mat)</li></ul>
+        <h5>Kvalifikasjoner</h5>
+        <ul>
+          <li><span class="krav-ma">Krav:</span> Grunnleggende kunnskap om kjøkkenhygiene</li>
+          <li><span class="krav-ma">Krav:</span> Du liker å jobbe i team og i høyt tempo</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Erfaring fra kjøkken, kantine eller storhusholdning</li>
+          <li><span class="krav-onsket">Ønskelig:</span> Hygienekurs / kjennskap til HACCP</li>
+        </ul>
+        <h5>Søknad</h5>
+        <p>Søknadsfrist: snarest. Send CV og søknad til kjøkkensjef Anna Moen: <strong>anna.moen@nordlyskantine-eksempel.no</strong>, tlf. 55 00 00 03.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <span class="label">Oppgave 1 – Min jobbliste <span class="uk">/ Завдання 1 – Мій список вакансій</span></span>
+    <p>Søk på yrket ditt + byen din (f.eks. «servitør Bergen»). Finn 1–3 stillinger og lagre dem her – med lenke, så finner du dem igjen. Marker ÉN som <strong>«Dagens jobb»</strong> – den bruker vi i del 2, 3 og 4.</p>
+    <p class="uk">Шукайте за професією + містом (наприклад, «servitør Bergen»). Знайдіть 1–3 вакансії та збережіть їх тут – із посиланням, щоб легко знайти знову. Позначте ОДНУ як «Вакансію дня» – її ми використаємо в частинах 2, 3 і 4.</p>
+    <div class="builder">
+      <div id="jobList"></div>
+      <button class="addbtn" onclick="addJob()">+ Legg til jobb <span class="uk">/ Додати вакансію</span></button>
+      <div class="btnrow">
+        <button class="ghost" onclick="copyJobs(this)">Kopier listen min</button>
+        <span class="msg" id="jobMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="done-row" id="doneRow1">
+    <input type="checkbox" id="done1" onchange="setDone(1,this.checked)">
+    <label for="done1"><strong>Del 1 ferdig:</strong> Jeg har 1–3 jobber i listen min. <span class="uk">/ У моєму списку є 1–3 вакансії.</span></label>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('start')">← Start</button><button class="action" onclick="showPage('del2')">Del 2: CV →</button></div>
+</div>
+
+<!-- ===================== DEL 2: CV ===================== -->
+<div class="page" id="page-del2">
+  <div class="page-head"><span class="num">2</span><h2>CV<span class="uk-sub uk">Резюме за норвезьким стандартом</span></h2></div>
+
+  <div class="card">
+    <h3>Hva er en norsk CV?</h3>
+    <p>En norsk CV er kort (1–2 sider), ryddig og ærlig. Nyeste erfaring kommer først. Bilde er valgfritt i Norge – hvis du vil ha bilde, bruk et nøytralt og profesjonelt et (du kan også lage et med KI-verktøy).</p>
+    <p class="uk">Норвезьке CV – коротке (1–2 сторінки), охайне та чесне. Найновіший досвід – першим. Фото в Норвегії не обов'язкове – якщо хочете, використайте нейтральне професійне фото (можна також створити його за допомогою ШІ).</p>
+    <table class="vocab">
+      <tr><th>Del av CV-en</th><th class="ukcell">Українська</th></tr>
+      <tr><td>Personalia (navn, telefon, e-post, by)</td><td class="ukcell">Особисті дані (ім'я, телефон, e-mail, місто)</td></tr>
+      <tr><td>Profil (2–4 setninger om deg)</td><td class="ukcell">Профіль (2–4 речення про вас)</td></tr>
+      <tr><td>Arbeidserfaring (nyeste først)</td><td class="ukcell">Досвід роботи (найновіший спочатку)</td></tr>
+      <tr><td>Utdanning</td><td class="ukcell">Освіта</td></tr>
+      <tr><td>Kurs og sertifikater</td><td class="ukcell">Курси та сертифікати</td></tr>
+      <tr><td>Frivillig arbeid</td><td class="ukcell">Волонтерська діяльність</td></tr>
+      <tr><td>Språk</td><td class="ukcell">Мови</td></tr>
+      <tr><td>Referanser</td><td class="ukcell">Рекомендації</td></tr>
+    </table>
+    <div class="infobox">
+      <span class="label">Hvem kan være referansene dine?</span>
+      <p style="margin:0;">En tidligere sjef eller leder, praksisverten din, en lærer fra norskkurset, eller en koordinator fra frivillig arbeid. <strong>Ikke</strong> familie eller venner. Spør personen om lov først! Du kan skrive «Referanser oppgis på forespørsel» i CV-en.</p>
+      <p class="uk" style="margin:4px 0 0;">Колишній керівник, наставник з практики, викладач мовного курсу або координатор волонтерської діяльності. НЕ родичі чи друзі. Спочатку запитайте дозволу! У CV можна написати «Referanser oppgis på forespørsel» (рекомендації – за запитом).</p>
+    </div>
+    <div class="tipbox">
+      <span class="label">Hvis du ikke har norsk erfaring ennå</span>
+      <p style="margin:0;">Bruk erfaring fra Ukraina, praksis, kurs, frivillig arbeid og hverdagskompetanse. Arbeidsgiver vil se hva du kan gjøre nå.</p>
+      <p class="uk" style="margin:4px 0 0;">Якщо у вас ще немає досвіду в Норвегії, використовуйте досвід з України, практику, курси, волонтерство та повсякденні навички. Роботодавець хоче бачити, що ви можете робити зараз.</p>
+    </div>
+    <div class="infobox">
+      <span class="label">PDF er best når du sender</span>
+      <p style="margin:0;">Når du sender CV til arbeidsgiver, bruk helst PDF. Da ser dokumentet likt ut på alle datamaskiner. Word-filen kan du beholde som din redigerbare original.</p>
+      <p class="uk" style="margin:4px 0 0;">Коли надсилаєте CV роботодавцю, краще використовуйте PDF. Так документ виглядає однаково на всіх комп’ютерах. Word-файл можна залишити для редагування.</p>
+    </div>
+    <div class="infobox">
+      <span class="label">Tips: CV på nett</span>
+      <p style="margin:0;">Du kan også lage CV-en direkte på <a href="https://www.finn.no/job" target="_blank" rel="noopener">finn.no</a> (Jobbprofil) og på <a href="https://arbeidsplassen.nav.no" target="_blank" rel="noopener">arbeidsplassen.nav.no</a>. Da kan arbeidsgivere finne deg – og du kan søke med ett klikk.</p>
+      <p class="uk" style="margin:4px 0 0;">CV можна також створити прямо на finn.no (Jobbprofil) та на arbeidsplassen.nav.no. Тоді роботодавці зможуть знайти вас – а ви зможете подаватися одним кліком.</p>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="label">Oppgave 2 – Lag CV-en din <span class="uk">/ Завдання 2 – Створіть своє CV</span></span>
+    <p>Fyll ut feltene – forhåndsvisningen nederst oppdateres mens du skriver. Last ned som Word-fil (.docx) eller skriv ut / lagre som PDF.</p>
+    <p class="uk">Заповнюйте поля – попередній перегляд унизу оновлюється під час введення. Завантажте як файл Word (.docx) або роздрукуйте / збережіть як PDF.</p>
+
+    <div class="builder" id="cvBuilder">
+      <h4>Personalia</h4>
+      <div class="frow">
+        <div class="field"><label>Fullt navn <span class="uk">/ Повне ім'я</span></label><input type="text" data-bind="cv.navn" placeholder="Oksana Petrenko"></div>
+        <div class="field small"><label>Telefon</label><input type="text" data-bind="cv.tlf" placeholder="+47 400 00 000"></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>E-post</label><input type="text" data-bind="cv.epost" placeholder="oksana.petrenko@gmail.com"></div>
+        <div class="field"><label>By <span class="uk">/ Місто</span></label><input type="text" data-bind="cv.adr" placeholder="Bergen"></div>
+      </div>
+
+      <h4 style="margin-top:16px;">Profil <span class="uk" style="font-weight:normal;">/ Профіль</span></h4>
+      <div class="field">
+        <textarea data-bind="cv.profil" rows="3" placeholder="Serviceinnstilt servitør med 5 års erfaring fra restaurant. God på travle dager og fornøyde gjester. Søker stilling som servitør i kafé eller restaurant."></textarea>
+        <p class="hint">Skriv 2–4 setninger som oppsummerer hvem du er faglig, hva du er god til og hva du søker etter. Vær konkret og tilpass dette til den stillingen du søker. Unngå klisjeer. <span class="uk">Напишіть 2–4 речення про те, хто ви як фахівець, у чому ви сильні та яку роботу шукаєте. Будьте конкретні й адаптуйте це до вакансії. Уникайте кліше.</span></p>
+        <p class="hint"><strong>NB – ikke det samme som søknaden:</strong> profilen er en kort, generell oppsummering øverst i CV-en. Søknaden (del 3) er et eget brev rettet mot én konkret jobb. <span class="uk"><strong>Увага – це не те саме, що заявка:</strong> профіль – це коротке загальне резюме вгорі CV. Заявка (частина 3) – це окремий лист, спрямований на одну конкретну вакансію.</span></p>
+      </div>
+
+      <h4 style="margin-top:16px;">Arbeidserfaring (nyeste først) <span class="uk" style="font-weight:normal;">/ Досвід роботи</span></h4>
+      <div id="list-exp"></div>
+      <button class="addbtn" onclick="addEntry('exp')">+ Legg til erfaring <span class="uk">/ Додати досвід</span></button>
+
+      <h4 style="margin-top:16px;">Utdanning <span class="uk" style="font-weight:normal;">/ Освіта</span></h4>
+      <div id="list-utd"></div>
+      <button class="addbtn" onclick="addEntry('utd')">+ Legg til utdanning <span class="uk">/ Додати освіту</span></button>
+
+      <h4 style="margin-top:16px;">Kurs og sertifikater <span class="uk" style="font-weight:normal;">/ Курси та сертифікати</span></h4>
+      <div id="list-kurs"></div>
+      <button class="addbtn" onclick="addEntry('kurs')">+ Legg til kurs <span class="uk">/ Додати курс</span></button>
+
+      <h4 style="margin-top:16px;">Frivillig arbeid <span class="uk" style="font-weight:normal;">/ Волонтерська діяльність</span></h4>
+      <div id="list-friv"></div>
+      <button class="addbtn" onclick="addEntry('friv')">+ Legg til frivillig arbeid <span class="uk">/ Додати волонтерство</span></button>
+
+      <h4 style="margin-top:16px;">Språk <span class="uk" style="font-weight:normal;">/ Мови</span></h4>
+      <div class="field"><input type="text" data-bind="cv.sprak" placeholder="Ukrainsk (morsmål), norsk (A2), engelsk (B1)"></div>
+
+      <h4 style="margin-top:16px;">Referanser <span class="uk" style="font-weight:normal;">/ Рекомендації</span></h4>
+      <div class="field">
+        <input type="text" data-bind="cv.ref" placeholder="Oppgis på forespørsel">
+        <p class="hint">La feltet stå tomt for «Oppgis på forespørsel» – eller skriv navn, rolle og telefon. <span class="uk">Залиште поле порожнім для «за запитом» – або вкажіть ім'я, посаду й телефон.</span></p>
+      </div>
+
+      <div class="btnrow">
+        <button class="action" onclick="downloadCvDocx()">Last ned Word (.docx)</button>
+        <button class="ghost" onclick="printArea('cvPreview')">Skriv ut / Lagre som PDF</button>
+        <button class="ghost" onclick="copyText('cvPreview', 'cvMsg')">Kopier tekst</button>
+        <span class="msg" id="cvMsg"></span>
+      </div>
+      <div class="preview" id="cvPreview"></div>
+    </div>
+  </div>
+
+  <div class="done-row" id="doneRow2">
+    <input type="checkbox" id="done2" onchange="setDone(2,this.checked)">
+    <label for="done2"><strong>Del 2 ferdig:</strong> CV-en min er klar (Word, PDF eller utskrift). <span class="uk">/ Моє CV готове (Word, PDF або роздруківка).</span></label>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('del1')">← Del 1</button><button class="action" onclick="showPage('del3')">Del 3: Søknad →</button></div>
+</div>
+
+<!-- ===================== DEL 3: SØKNAD ===================== -->
+<div class="page" id="page-del3">
+  <div class="page-head"><span class="num">3</span><h2>Søknad<span class="uk-sub uk">Супровідний лист (заявка)</span></h2></div>
+
+  <div class="card">
+    <h3>Hva er en søknad?</h3>
+    <p>Søknaden er et kort brev (maks 1 side) som svarer på tre spørsmål: <strong>Hvilken jobb søker du? Hvorfor passer du? Hvorfor vil du jobbe hos akkurat dem?</strong></p>
+    <p class="uk">Søknad – це короткий лист (максимум 1 сторінка), який відповідає на три питання: На яку посаду ви подаєтеся? Чому ви підходите? Чому ви хочете працювати саме в них?</p>
+
+    <h3>Hard skills og soft skills</h3>
+    <table class="vocab">
+      <tr><th>Norsk</th><th class="ukcell">Українська</th></tr>
+      <tr><td><strong>Hard skills</strong> (faglige ferdigheter): matlaging, kassasystem, bookingsystem, renholdsmaskiner, hygiene (IK-mat/HACCP), baristateknikk, språk</td><td class="ukcell"><strong>Hard skills</strong> (професійні навички): приготування їжі, касова система, система бронювання, прибиральна техніка, гігієна, бариста-техніка, мови</td></tr>
+      <tr><td><strong>Soft skills</strong> (personlige egenskaper): serviceinnstilt, punktlig, fleksibel, pålitelig, lærevillig, samarbeider godt, tåler høyt tempo</td><td class="ukcell"><strong>Soft skills</strong> (особисті якості): клієнтоорієнтованість, пунктуальність, гнучкість, надійність, бажання вчитися, командна робота, стресостійкість</td></tr>
+    </table>
+    <p>I HoReCa er soft skills ofte like viktige som hard skills. Men ikke bare si det – <strong>vis det med et eksempel!</strong></p>
+    <p class="uk">У HoReCa soft skills часто так само важливі, як і hard skills. Але не просто кажіть це – покажіть на прикладі!</p>
+
+    <h3>STAR-prinsippet: vis, ikke bare si</h3>
+    <div class="infobox">
+      <span class="label">STAR</span>
+      <ul class="plain" style="margin-left:18px;">
+        <li><strong>S – Situasjon:</strong> Hvor var du? Hva skjedde? <span class="uk">Ситуація: де ви були, що сталося?</span></li>
+        <li><strong>T – Task (oppgave):</strong> Hva var din oppgave? <span class="uk">Завдання: що ви мали зробити?</span></li>
+        <li><strong>A – Aksjon:</strong> Hva gjorde du? <span class="uk">Дія: що саме ви зробили?</span></li>
+        <li><strong>R – Resultat:</strong> Hva ble resultatet? <span class="uk">Результат: чим це закінчилося?</span></li>
+      </ul>
+    </div>
+    <div class="dialog">
+      <p><strong>Eksempel (servitør):</strong> «I restauranten i Lviv var det ofte fullt på lørdager <em>(S)</em>. Jeg hadde ansvar for to seksjoner alene <em>(T)</em>. Jeg planla godt, holdt roen og prioriterte gjestene som ventet lengst <em>(A)</em>. Gjestene var fornøyde, og sjefen ga meg ansvar for opplæring av nye servitører <em>(R)</em>.»</p>
+      <p><strong>Eksempel (renholder):</strong> «På hotellet hadde vi en dag tre sykmeldte <em>(S)</em>. Jeg måtte ta ti ekstra rom <em>(T)</em>. Jeg jobbet systematisk etter sjekklisten og sa fra til husøkonomen om hva jeg rakk <em>(A)</em>. Alle rommene var klare før innsjekk <em>(R)</em>.»</p>
+    </div>
+    <div class="tipbox">
+      <span class="label">Skriv kort og konkret</span>
+      <p style="margin:0;">En god søknad trenger ikke være lang. 3–5 korte avsnitt er nok. Skriv enkelt, sant og direkte: jobb, erfaring, eksempel, motivasjon og avslutning.</p>
+      <p class="uk" style="margin:4px 0 0;">Хороша заявка не повинна бути довгою. Достатньо 3–5 коротких абзаців. Пишіть просто, правдиво і прямо: робота, досвід, приклад, мотивація і завершення.</p>
+    </div>
+    <div class="safetybox">
+      <span class="label">Kan jeg bruke KI?</span>
+      <p style="margin:0;">Du kan bruke KI til å forbedre språk, men teksten må være sann. Ikke skriv erfaring, kurs eller sertifikater du ikke har. Les alltid teksten selv før du sender.</p>
+      <p class="uk" style="margin:4px 0 0;">Можна використовувати ШІ, щоб покращити мову, але текст має бути правдивим. Не пишіть досвід, курси або сертифікати, яких у вас немає. Завжди самі прочитайте текст перед надсиланням.</p>
+    </div>
+    <div class="infobox">
+      <span class="label">Nyttige setninger om når du kan jobbe</span>
+      <p style="margin:0;">Arbeidsgivere i HoReCa ser ofte etter fleksibilitet. Du kan bruke disse setningene hvis de passer for deg:</p>
+      <p>
+        <span class="mini-phrase">Jeg kan jobbe dag, kveld og helg.</span>
+        <span class="mini-phrase">Jeg kan begynne raskt.</span>
+        <span class="mini-phrase">Jeg kan jobbe deltid / fulltid.</span>
+        <span class="mini-phrase">Jeg er fleksibel med vakter.</span>
+        <span class="mini-phrase">Jeg kan jobbe mandag til fredag.</span>
+      </p>
+      <p class="uk" style="margin:4px 0 0;">Роботодавці в HoReCa часто шукають гнучкість. Використовуйте ці речення, якщо вони вам підходять: я можу працювати вдень, ввечері та у вихідні; можу почати швидко; можу працювати неповний / повний день; я гнучкий/гнучка щодо змін.</p>
+    </div>
+    <div class="infobox">
+      <span class="label">Åpen søknad</span>
+      <p style="margin:0;">Åpen søknad passer når du liker en bedrift, men ikke finner en ledig stilling. Skriv kort hvilken jobb du ønsker, når du kan jobbe, og hvorfor du passer.</p>
+      <p class="uk" style="margin:4px 0 0;">Відкрита заявка підходить, коли вам подобається компанія, але ви не бачите відкритої вакансії. Коротко напишіть, яку роботу шукаєте, коли можете працювати і чому підходите.</p>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="label">Oppgave 3 – Skriv søknaden din <span class="uk">/ Завдання 3 – Напишіть свою заявку</span></span>
+    <p>Fyll ut feltene – søknaden settes sammen nederst mens du skriver. Velg vanlig søknad (på en annonse) eller åpen søknad (uten annonse).</p>
+    <p class="uk">Заповнюйте поля – заявка складається внизу під час введення. Оберіть звичайну заявку (на оголошення) або відкриту заявку (без оголошення).</p>
+    <div class="builder">
+      <div class="frow">
+        <div class="field"><label>Type søknad <span class="uk">/ Тип заявки</span></label>
+          <select data-bind="soknad.type">
+            <option value="vanlig">Søknad på utlyst stilling</option>
+            <option value="apen">Åpen søknad</option>
+          </select>
+        </div>
+        <div class="field"><label>Ditt navn</label><input type="text" data-bind="soknad.navn" placeholder="Oksana Petrenko"></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Stilling <span class="uk">/ Посада</span></label><input type="text" data-bind="soknad.stilling" placeholder="servitør"></div>
+        <div class="field"><label>Bedrift <span class="uk">/ Компанія</span></label><input type="text" data-bind="soknad.bedrift" placeholder="Kafé Bryggekanten"></div>
+        <div class="field"><label>Hvor fant du annonsen? <span class="uk">/ Де знайшли оголошення?</span></label><input type="text" data-bind="soknad.hvor" placeholder="finn.no"></div>
+      </div>
+      <div class="field"><label>Hvorfor passer du? Erfaring + 2–3 ferdigheter <span class="uk">/ Чому ви підходите? Досвід + 2–3 навички</span></label>
+        <textarea data-bind="soknad.meg" rows="3" placeholder="Jeg har fem års erfaring som servitør fra restaurant i Ukraina. Jeg er serviceinnstilt, lærer raskt og tåler høyt tempo."></textarea>
+      </div>
+      <div class="field"><label>Kladd: skriv STAR-eksempelet på ukrainsk først <span class="uk">/ Чернетка: спочатку напишіть приклад за STAR українською</span></label>
+        <textarea data-bind="soknad.starUk" rows="3" placeholder="Спочатку напишіть свою історію українською – ситуація, завдання, що ви зробили, результат. Потім перекладіть головне простою норвезькою у поле нижче (запитайте викладача про допомогу)."></textarea>
+        <p class="hint">Dette feltet er bare en kladd for deg – det kommer <strong>ikke</strong> med i søknaden. Skriv historien din på ukrainsk her, og oversett så kjernen til enkel norsk i feltet under. Spør gjerne veilederen om hjelp med oversettelsen. <span class="uk">Це поле – лише ваша чернетка, воно НЕ потрапить у заявку. Напишіть свою історію українською тут, а потім перекладіть головне простою норвезькою в поле нижче. За потреби попросіть викладача допомогти з перекладом.</span></p>
+      </div>
+      <div class="field"><label>Ditt STAR-eksempel på norsk (2–3 setninger) <span class="uk">/ Ваш приклад за STAR норвезькою</span></label>
+        <textarea data-bind="soknad.star" rows="3" placeholder="I restauranten i Lviv hadde jeg ofte ansvar for to seksjoner alene på travle lørdager. Jeg holdt roen og prioriterte godt, og gjestene ga gode tilbakemeldinger."></textarea>
+      </div>
+      <div class="field"><label>Hvorfor denne bedriften? (1–2 setninger) <span class="uk">/ Чому саме ця компанія?</span></label>
+        <textarea data-bind="soknad.dem" rows="2" placeholder="Jeg liker at dere fokuserer på god service og lokale råvarer, og jeg vil gjerne bidra i teamet deres."></textarea>
+      </div>
+      <div class="btnrow">
+        <button class="action" onclick="downloadSoknadDocx()">Last ned Word (.docx)</button>
+        <button class="ghost" onclick="printArea('sPreview')">Skriv ut / Lagre som PDF</button>
+        <button class="ghost" onclick="copyText('sPreview', 'sMsg')">Kopier tekst</button>
+        <span class="msg" id="sMsg"></span>
+      </div>
+      <div class="preview" id="sPreview"></div>
+    </div>
+  </div>
+
+  <div class="done-row" id="doneRow3">
+    <input type="checkbox" id="done3" onchange="setDone(3,this.checked)">
+    <label for="done3"><strong>Del 3 ferdig:</strong> Søknaden min er skrevet. <span class="uk">/ Моя заявка написана.</span></label>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('del2')">← Del 2</button><button class="action" onclick="showPage('del4')">Del 4: Sende →</button></div>
+</div>
+
+<!-- ===================== DEL 4: SENDE ===================== -->
+<div class="page" id="page-del4">
+  <div class="page-head"><span class="num">4</span><h2>Sende søknaden<span class="uk-sub uk">Надсилання заявки</span></h2></div>
+
+  <div class="card">
+    <h3>Sjekk annonsen: hvordan vil de ha søknaden?</h3>
+    <p class="uk">Перевірте оголошення: як вони хочуть отримати заявку?</p>
+    <p>Det finnes to vanlige måter. Annonsen forteller deg hvilken du skal bruke:</p>
+    <ul class="plain">
+      <li><strong>A) E-post</strong> – hvis annonsen oppgir en e-postadresse («Send CV og søknad til …»). <span class="uk">E-mail – якщо в оголошенні вказана електронна адреса.</span></li>
+      <li><strong>B) Rekrutteringsportal</strong> – hvis annonsen har en «Søk her»-knapp. <span class="uk">Портал рекрутингу – якщо в оголошенні є кнопка «Søk her» (Подати заявку).</span></li>
+    </ul>
+    <div class="infobox">
+      <span class="label">Hva er en rekrutteringsportal?</span>
+      <p style="margin:0;">En nettside der bedriften samler alle søknadene. Kjente portaler er Webcruiter, Easycruit, Jobylon og Recman – og «Enkel søknad» på FINN. Slik gjør du det:</p>
+      <p class="uk" style="margin:4px 0 6px;">Це вебсайт, де компанія збирає всі заявки. Відомі портали: Webcruiter, Easycruit, Jobylon, Recman – а також «Enkel søknad» на FINN. Як це зробити:</p>
+      <ul class="plain" style="margin-left:18px;">
+        <li>Klikk «Søk her» i annonsen. <span class="uk">Натисніть «Søk her» в оголошенні.</span></li>
+        <li>Lag en bruker med e-postadressen din. <span class="uk">Створіть обліковий запис зі своєю електронною адресою.</span></li>
+        <li>Fyll ut personalia. <span class="uk">Заповніть особисті дані.</span></li>
+        <li>Last opp CV-en din (PDF). <span class="uk">Завантажте своє CV (PDF).</span></li>
+        <li>Lim inn søknadsteksten fra del 3 i feltet «Søknad». <span class="uk">Вставте текст заявки з частини 3 у поле «Søknad».</span></li>
+        <li>Sjekk alt – og trykk send. Du får en bekreftelse på e-post. <span class="uk">Перевірте все – і натисніть «надіслати». Ви отримаєте підтвердження на пошту.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Slik skriver du e-posten (måte A)</h3>
+    <p class="uk">Як написати e-mail (спосіб А)</p>
+    <table class="vocab">
+      <tr><th>Del</th><th class="ukcell">Українська</th></tr>
+      <tr><td><strong>1. Emne</strong> – kort: «Søknad på stilling som servitør»</td><td class="ukcell">Тема – коротко: «Заявка на посаду офіціанта»</td></tr>
+      <tr><td><strong>2. Hilsen</strong> – «Hei Anna,» (til alle)</td><td class="ukcell">Привітання – «Hei Anna,» (до всіх)</td></tr>
+      <tr><td><strong>3. Innledning</strong> – hvorfor skriver du?</td><td class="ukcell">Вступ – чому ви пишете?</td></tr>
+      <tr><td><strong>4. Hovedtekst</strong> – hva sender du?</td><td class="ukcell">Головний текст – що ви надсилаєте?</td></tr>
+      <tr><td><strong>5. Avslutning</strong> – «Med vennlig hilsen» / «Mvh»</td><td class="ukcell">Закінчення – «З повагою» / «Mvh»</td></tr>
+      <tr><td><strong>6. Signatur</strong> – fullt navn og telefon</td><td class="ukcell">Підпис – повне ім'я та телефон</td></tr>
+    </table>
+    <div class="dialog">
+      <p><strong>Til:</strong> kari.nilsen@fjordhotellet-eksempel.no</p>
+      <p><strong>Emne:</strong> Søknad på stilling som renholder</p>
+      <p style="margin-top:10px;">Hei Kari Nilsen,</p>
+      <p>Jeg skriver for å søke på stillingen som renholder hos Fjordhotellet Bergen, som jeg så på finn.no.</p>
+      <p>Vedlagt finner dere min CV og søknad. Ta gjerne kontakt hvis dere har spørsmål.</p>
+      <p>Jeg ser frem til å høre fra dere.</p>
+      <p>Med vennlig hilsen<br>Oksana Petrenko<br>Tlf. 400 00 000</p>
+    </div>
+    <div class="safetybox">
+      <span class="label">Før du sender</span>
+      <p style="margin:0;">Be læreren eller veilederen lese CV, søknad og e-post én gang. Sjekk spesielt navn på bedriften, stilling, telefonnummer, vedlegg og språk.</p>
+      <p class="uk" style="margin:4px 0 0;">Попросіть викладача або консультанта один раз перевірити CV, заявку та e-mail. Особливо перевірте назву компанії, посаду, номер телефону, вкладення та мову.</p>
+    </div>
+    <div class="tipbox">
+      <span class="label">Navn på filer</span>
+      <p style="margin:0;">Gi filene tydelige navn før du sender. For eksempel: <strong>CV_Oksana_Petrenko.pdf</strong> og <strong>Soknad_servitor_Oksana_Petrenko.pdf</strong>.</p>
+      <p class="uk" style="margin:4px 0 0;">Назвіть файли зрозуміло перед надсиланням. Наприклад: <strong>CV_Oksana_Petrenko.pdf</strong> і <strong>Soknad_servitor_Oksana_Petrenko.pdf</strong>.</p>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="label">Oppgave 4 – Send søknaden din <span class="uk">/ Завдання 4 – Надішліть свою заявку</span></span>
+    <p><strong>Har annonsen din en e-postadresse?</strong> Fyll ut under – teksten settes sammen mens du skriver. Kopier den inn i Gmail/Outlook, legg ved CV og søknad (PDF), og send. <strong>Har annonsen en «Søk her»-knapp?</strong> Følg stegene for rekrutteringsportal over – og bruk søknadsteksten fra del 3.</p>
+    <p class="uk">В оголошенні вказана електронна адреса? Заповніть нижче – текст складається під час введення. Скопіюйте його в Gmail/Outlook, прикріпіть CV та заявку (PDF) і надішліть. В оголошенні є кнопка «Søk her»? Виконайте кроки для порталу рекрутингу вище – і використайте текст заявки з частини 3.</p>
+    <div class="builder">
+      <div class="frow">
+        <div class="field"><label>Kontaktperson (navn)</label><input type="text" data-bind="epost.kontakt" placeholder="Kari Nilsen"></div>
+        <div class="field"><label>Stilling</label><input type="text" data-bind="epost.stilling" placeholder="renholder"></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Bedrift</label><input type="text" data-bind="epost.bedrift" placeholder="Fjordhotellet Bergen"></div>
+        <div class="field"><label>Hvor så du annonsen?</label><input type="text" data-bind="epost.hvor" placeholder="finn.no"></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Ditt navn</label><input type="text" data-bind="epost.navn" placeholder="Oksana Petrenko"></div>
+        <div class="field small"><label>Telefon</label><input type="text" data-bind="epost.tlf" placeholder="400 00 000"></div>
+      </div>
+      <div class="btnrow">
+        <button class="ghost" onclick="copyText('epPreview', 'epMsg')">Kopier e-postteksten</button>
+        <span class="msg" id="epMsg"></span>
+      </div>
+      <div class="preview" id="epPreview"></div>
+    </div>
+
+    <h4 style="margin-top:18px;">Sjekkliste før du sender <span class="uk" style="font-weight:normal;">/ Перевірте перед надсиланням</span></h4>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Riktig e-postadresse eller riktig portal? <span class="uk">Правильна адреса отримувача чи правильний портал?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Emnefeltet er fylt ut? <span class="uk">Тема листа заповнена?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">CV er vedlagt / lastet opp (PDF)? <span class="uk">CV прикріплено / завантажено (PDF)?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Filene har tydelige navn? <span class="uk">Файли мають зрозумілі назви?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Veileder/lærer har sjekket før sending? <span class="uk">Викладач/консультант перевірив перед надсиланням?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Søknaden er vedlagt eller limt inn? <span class="uk">Заявку прикріплено або вставлено?</span></span></div>
+    <div class="check-item" onclick="toggleCheck(this, event)"><input type="checkbox"><span class="t">Lest gjennom teksten én gang til? <span class="uk">Перечитали текст ще раз?</span></span></div>
+  </div>
+
+  <div class="done-row" id="doneRow4">
+    <input type="checkbox" id="done4" onchange="setDone(4,this.checked)">
+    <label for="done4"><strong>Del 4 ferdig:</strong> Jeg har sendt søknaden (e-post eller portal). <span class="uk">/ Я надіслав/надіслала заявку (e-mail або портал).</span></label>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('del3')">← Del 3</button><button class="action" onclick="showPage('del5')">Del 5: Ringe →</button></div>
+</div>
+
+<!-- ===================== DEL 5: RINGE ===================== -->
+<div class="page" id="page-del5">
+  <div class="page-head"><span class="num">5</span><h2>Ringe eller møte opp<span class="uk-sub uk">Дзвінок роботодавцю або особистий візит</span></h2></div>
+
+  <div class="card">
+    <h3>Hvorfor ringe?</h3>
+    <p>En kort telefon viser at du er interessert. Du kan ringe <strong>før</strong> du søker (still et spørsmål om stillingen) eller <strong>etter</strong> (følg opp søknaden etter ca. en uke). I HoReCa kan du også gå innom og levere CV personlig – velg et rolig tidspunkt (ikke lunsjrush!).</p>
+    <p class="uk">Короткий дзвінок показує вашу зацікавленість. Можна подзвонити до подачі заявки (поставити питання про вакансію) або після (нагадати про заявку приблизно через тиждень). У HoReCa можна також зайти особисто з CV – оберіть спокійний час (не в обідній пік!).</p>
+    <div class="infobox">
+      <span class="label">I dag øver vi – ringingen skjer senere</span>
+      <p style="margin:0;">Du trenger ikke ringe i dag. Som regel ringer du for å følge opp omtrent en uke etter at du har sendt søknaden. I dag øver vi på samtalen i par, slik at du er klar når det blir aktuelt neste uke.</p>
+      <p class="uk" style="margin:4px 0 0;">Сьогодні не треба телефонувати. Зазвичай дзвонять, щоб нагадати про себе, приблизно через тиждень після надсилання заявки. Сьогодні ми тренуємо розмову в парах, щоб ви були готові наступного тижня.</p>
+    </div>
+
+    <h3>Telefonmanus: ringe om en stilling</h3>
+    <p class="uk">Сценарій дзвінка про вакансію</p>
+    <div class="dialog">
+      <div class="script-line"><span class="who them">Arbeidsgiver</span><span class="text">Kafé Bryggekanten, Ola. <span class="uk">Кафе «Брюггеканен», Ола слухає.</span></span></div>
+      <div class="script-line"><span class="who you">Du</span><span class="text">Hei! Mitt navn er Oksana Petrenko. Jeg ringer om stillingen som servitør. Passer det å snakke nå? <span class="uk">Добрий день! Мене звати Оксана Петренко. Я телефоную щодо вакансії офіціанта. Вам зручно зараз говорити?</span></span></div>
+      <div class="script-line"><span class="who them">Arbeidsgiver</span><span class="text">Ja, det går fint. <span class="uk">Так, зручно.</span></span></div>
+      <div class="script-line"><span class="who you">Du</span><span class="text">Jeg har sendt søknad og CV. Jeg ville bare høre om dere har mottatt den? <span class="uk">Я надіслала заявку та CV. Хотіла дізнатися, чи ви її отримали?</span></span></div>
+      <div class="script-line"><span class="who them">Arbeidsgiver</span><span class="text">Ja, vi har fått den. Vi tar kontakt neste uke. <span class="uk">Так, отримали. Ми зв'яжемося наступного тижня.</span></span></div>
+      <div class="script-line"><span class="who you">Du</span><span class="text">Så bra! Jeg er veldig motivert for jobben. Takk for praten – ha en fin dag! <span class="uk">Чудово! Я дуже вмотивована. Дякую за розмову – гарного дня!</span></span></div>
+    </div>
+
+    <h3>Manus: levere CV personlig (åpen søknad)</h3>
+    <p class="uk">Сценарій: занести CV особисто (відкрита заявка)</p>
+    <div class="dialog">
+      <div class="script-line"><span class="who you">Du</span><span class="text">Hei! Mitt navn er Andrii. Jeg lurer på om dere trenger folk på kjøkkenet? <span class="uk">Добрий день! Мене звати Андрій. Хотів спитати, чи потрібні вам працівники на кухню?</span></span></div>
+      <div class="script-line"><span class="who them">Ansatt</span><span class="text">Kanskje – du kan legge igjen en CV. <span class="uk">Можливо – можете залишити CV.</span></span></div>
+      <div class="script-line"><span class="who you">Du</span><span class="text">Her er CV-en min. Jeg har erfaring som kokk og kan begynne raskt. Hvem kan jeg snakke med om jobb? <span class="uk">Ось моє CV. Я маю досвід кухаря і можу почати швидко. З ким можна поговорити про роботу?</span></span></div>
+      <div class="script-line"><span class="who them">Ansatt</span><span class="text">Kjøkkensjefen er her etter kl. 14. <span class="uk">Шеф-кухар буде після 14:00.</span></span></div>
+      <div class="script-line"><span class="who you">Du</span><span class="text">Takk! Da kommer jeg tilbake i morgen etter kl. 14. Ha en fin dag! <span class="uk">Дякую! Тоді я повернуся завтра після 14:00. Гарного дня!</span></span></div>
+    </div>
+
+    <div class="infobox">
+      <span class="label">Nyttige fraser på telefonen</span>
+      <ul class="plain" style="margin-left:18px;">
+        <li>Kan du gjenta det? / Kan du snakke litt saktere? <span class="uk">Можете повторити? / Можете говорити трохи повільніше?</span></li>
+        <li>Når kan jeg ringe tilbake? <span class="uk">Коли я можу передзвонити?</span></li>
+        <li>Er stillingen fortsatt ledig? <span class="uk">Вакансія ще актуальна?</span></li>
+        <li>Kan jeg komme innom med CV-en min? <span class="uk">Чи можу я зайти з моїм CV?</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="label">Oppgave 5 – Lag ditt eget manus og øv <span class="uk">/ Завдання 5 – Створіть свій сценарій і потренуйтеся</span></span>
+    <p>Fyll ut – manuset ditt settes sammen under. Øv i par: én er arbeidsgiver, én ringer. Bytt roller!</p>
+    <p class="uk">Заповніть – ваш сценарій складається нижче. Тренуйтеся в парах: один – роботодавець, інший телефонує. Поміняйтеся ролями!</p>
+    <div class="builder">
+      <div class="frow">
+        <div class="field"><label>Ditt navn</label><input type="text" data-bind="tlf.navn" placeholder="Oksana Petrenko"></div>
+        <div class="field"><label>Stilling</label><input type="text" data-bind="tlf.stilling" placeholder="servitør"></div>
+        <div class="field"><label>Bedrift</label><input type="text" data-bind="tlf.bedrift" placeholder="Kafé Bryggekanten"></div>
+      </div>
+      <div class="btnrow">
+        <button class="ghost" onclick="copyText('tlfPreview', 'tlfMsg')">Kopier manuset</button>
+        <span class="msg" id="tlfMsg"></span>
+      </div>
+      <div class="preview" id="tlfPreview"></div>
+    </div>
+  </div>
+
+  <div class="done-row" id="doneRow5">
+    <input type="checkbox" id="done5" onchange="setDone(5,this.checked)">
+    <label for="done5"><strong>Del 5 ferdig:</strong> Jeg har øvd på telefonsamtalen og har en plan for oppfølging. <span class="uk">/ Я потренувався/потренувалася і маю план подальших дій.</span></label>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('del4')">← Del 4</button><button class="action" onclick="showPage('maal')">Mål og veien videre →</button></div>
+</div>
+
+<!-- ===================== MÅL ===================== -->
+<div class="page" id="page-maal">
+  <div class="page-head"><span class="num">★</span><h2>Nådde du målet?<span class="uk-sub uk">Чи досягли ви мети?</span></h2></div>
+  <div class="card">
+    <p>Kryss av delene i hvert steg når de er ferdige. Dagens mål: <strong>1 sendt søknad – eller en åpen søknad.</strong></p>
+    <p class="uk">Відмічайте частини на кожному кроці, коли вони виконані. Мета дня: 1 надіслана заявка – або відкрита заявка.</p>
+    <div class="final-banner" id="finalBanner">
+      <strong>Gratulerer! Du har fullført hele jobbsøk-prosessen.</strong>
+      Du har funnet jobber, laget CV, skrevet søknad, sendt den og øvd på telefonen. Neste steg: følg opp om en uke – og fortsett å søke. Lykke til!
+      <span class="uk" style="display:block; margin-top:6px;">Вітаємо! Ви пройшли весь процес пошуку роботи. Наступний крок: нагадайте про себе через тиждень – і продовжуйте подаватися. Успіхів!</span>
+    </div>
+    <h3 style="margin-top:20px;">Hva gjør du videre? <span class="uk" style="font-weight:normal;">/ Що далі?</span></h3>
+    <ul class="plain">
+      <li>Registrer CV-en din på <a href="https://arbeidsplassen.nav.no" target="_blank" rel="noopener">arbeidsplassen.nav.no</a> og lag Jobbprofil på <a href="https://www.finn.no/job" target="_blank" rel="noopener">finn.no</a>. <span class="uk">Зареєструйте своє CV на arbeidsplassen.nav.no і створіть Jobbprofil на finn.no.</span></li>
+      <li>Lag jobbagent på finn.no – få nye annonser på e-post. <span class="uk">Створіть «jobbagent» на finn.no – отримуйте нові оголошення на пошту.</span></li>
+      <li>Søk på 2–3 jobber i uken. Tilpass Profil og søknad hver gang. <span class="uk">Подавайтеся на 2–3 вакансії щотижня. Щоразу адаптуйте Профіль і заявку.</span></li>
+      <li>Ingen svar etter en uke? Ring og følg opp – bruk manuset fra del 5. <span class="uk">Немає відповіді через тиждень? Подзвоніть – використайте сценарій з частини 5.</span></li>
+    </ul>
+    <h3 style="margin-top:22px;">Oppfølgingslogg <span class="uk" style="font-weight:normal;">/ Журнал подальших дій</span></h3>
+    <p>Bruk loggen for å huske hvor du har søkt, når du sendte søknaden, og når du skal følge opp.</p>
+    <p class="uk">Використовуйте журнал, щоб пам'ятати, куди ви подалися, коли надіслали заявку і коли треба нагадати про себе.</p>
+    <table class="vocab log-table">
+      <tr><th>Bedrift</th><th>Stilling</th><th>Dato sendt</th><th>Hvordan sendt</th><th>Følge opp dato</th></tr>
+      <tr><td><input type="text" placeholder="Scandic"></td><td><input type="text" placeholder="renholder"></td><td><input type="text" placeholder="29.06"></td><td><input type="text" placeholder="portal/e-post"></td><td><input type="text" placeholder="06.07"></td></tr>
+      <tr><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+    </table>
+  </div>
+  <div class="pager"><button class="ghost" onclick="showPage('del5')">← Del 5</button><span class="spacer"></span></div>
+</div>
+
+<footer>
+  <p class="brandline">BRIGA HORECA</p>
+  <p>Jobbsøk-dag – avsluttende workshop • Norsk/українська • Nivå A2+</p>
+</footer>
+</div>
+
+<script>
+/* ================= State & storage ================= */
+var LS_KEY = 'briga_jobbsok_v2';
+function defaultState(){
+  return {
+    page: 'start',
+    hideUk: false,
+    done: {1:false,2:false,3:false,4:false,5:false},
+    jobs: [ {stilling:'', bedrift:'', lenke:'', krav:'', sokt:false, dagens:true} ],
+    cv: { navn:'', tlf:'', epost:'', adr:'', profil:'', sprak:'', ref:'',
+          exp:[{per:'', stil:'', arb:'', opp:''}],
+          utd:[{per:'', navn:''}],
+          kurs:[{per:'', navn:''}],
+          friv:[] },
+    soknad: {type:'vanlig', navn:'', stilling:'', bedrift:'', hvor:'', meg:'', starUk:'', star:'', dem:''},
+    epost: {kontakt:'', stilling:'', bedrift:'', hvor:'', navn:'', tlf:''},
+    tlf: {navn:'', stilling:'', bedrift:''}
+  };
+}
+var state = defaultState();
+function loadState(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    var def = defaultState();
+    for (var k in def) if (saved[k] !== undefined) def[k] = saved[k];
+    state = def;
+  } catch(e){ /* lagring ikke tilgjengelig - fortsett uten */ }
+}
+function saveState(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function getPath(path){ var parts=path.split('.'); var o=state; for(var i=0;i<parts.length;i++){o=o[parts[i]];} return o; }
+function setPath(path, v){ var parts=path.split('.'); var o=state; for(var i=0;i<parts.length-1;i++){o=o[parts[i]];} o[parts[parts.length-1]]=v; }
+
+/* ================= UK toggle ================= */
+function toggleUk(){
+  state.hideUk = !state.hideUk;
+  applyUk(); saveState();
+}
+function applyUk(){
+  document.body.classList.toggle('hide-uk', state.hideUk);
+  document.getElementById('ukToggle').textContent = state.hideUk ? 'Vis ukrainsk' : 'Skjul ukrainsk';
+}
+
+/* ================= Pages ================= */
+var PAGES = ['start','del1','del2','del3','del4','del5','maal'];
+function showPage(id){
+  PAGES.forEach(function(p){
+    document.getElementById('page-'+p).classList.toggle('active', p===id);
+    var tab = document.querySelector('.tab[data-page="'+p+'"]');
+    if (tab) tab.classList.toggle('active', p===id);
+  });
+  state.page = id;
+  if (id === 'del3') prefill(state.soknad);
+  if (id === 'del4') prefill(state.epost);
+  if (id === 'del5') prefill(state.tlf);
+  renderAllPreviews();
+  refreshBindings();
+  saveState();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function dagensJobb(){
+  for (var i=0;i<state.jobs.length;i++) if (state.jobs[i].dagens) return state.jobs[i];
+  return state.jobs[0] || null;
+}
+function prefill(obj){
+  var j = dagensJobb(); if (!j) return;
+  if (!obj.stilling && j.stilling) obj.stilling = j.stilling;
+  if (!obj.bedrift && j.bedrift) obj.bedrift = j.bedrift;
+  if (obj.navn !== undefined && !obj.navn && state.cv.navn) obj.navn = state.cv.navn;
+  if (obj.tlf !== undefined && !obj.tlf && state.cv.tlf) obj.tlf = state.cv.tlf;
+}
+
+/* ================= Progress / done ================= */
+function setDone(n, checked){
+  state.done[n] = checked; saveState(); renderDone();
+}
+function renderDone(){
+  var count = 0;
+  for (var n=1;n<=5;n++){
+    var c = !!state.done[n]; if (c) count++;
+    var box = document.getElementById('done'+n);
+    if (box) box.checked = c;
+    var row = document.getElementById('doneRow'+n);
+    if (row) row.classList.toggle('checked', c);
+    var tab = document.querySelector('.tab[data-page="del'+n+'"]');
+    if (tab) tab.classList.toggle('done', c);
+  }
+  document.getElementById('progressFill').style.width = (count/5*100) + '%';
+  document.getElementById('finalBanner').classList.toggle('show', count === 5);
+}
+function toggleCheck(row, ev){
+  var box = row.querySelector('input');
+  if (ev && ev.target !== box) box.checked = !box.checked;
+  row.classList.toggle('checked', box.checked);
+}
+
+/* ================= Bindings (static fields) ================= */
+function refreshBindings(){
+  document.querySelectorAll('[data-bind]').forEach(function(el){
+    var v = getPath(el.getAttribute('data-bind'));
+    if (el.value !== v) el.value = v || '';
+  });
+}
+document.addEventListener('input', function(ev){
+  var el = ev.target;
+  if (el.hasAttribute && el.hasAttribute('data-bind')){
+    setPath(el.getAttribute('data-bind'), el.value);
+    saveState(); renderAllPreviews();
+  }
+  if (el.hasAttribute && el.hasAttribute('data-list')){
+    var list = el.getAttribute('data-list'), idx = +el.getAttribute('data-idx'), key = el.getAttribute('data-key');
+    var arr = (list === 'jobs') ? state.jobs : state.cv[list];
+    if (arr && arr[idx]){
+      arr[idx][key] = (el.type === 'checkbox') ? el.checked : el.value;
+      saveState();
+      if (list === 'jobs'){ styleJobRow(el); } else { renderCv(); }
+    }
+  }
+});
+document.addEventListener('change', function(ev){
+  var el = ev.target;
+  if (el.name === 'dagensJobb'){
+    var idx = +el.value;
+    state.jobs.forEach(function(j,i){ j.dagens = (i===idx); });
+    saveState();
+  }
+});
+
+/* ================= Job list ================= */
+function styleJobRow(el){
+  var row = el.closest('.jobrow');
+  if (row){ var cb = row.querySelector('input[data-key="sokt"]'); row.classList.toggle('applied', cb && cb.checked); }
+}
+function addJob(){
+  state.jobs.push({stilling:'', bedrift:'', lenke:'', krav:'', sokt:false, dagens: state.jobs.length===0});
+  saveState(); renderJobs();
+}
+function removeJob(i){
+  state.jobs.splice(i,1);
+  if (state.jobs.length && !state.jobs.some(function(j){return j.dagens;})) state.jobs[0].dagens = true;
+  saveState(); renderJobs();
+}
+function renderJobs(){
+  var c = document.getElementById('jobList'); var html = '';
+  state.jobs.forEach(function(j,i){
+    html += '<div class="jobrow' + (j.sokt ? ' applied' : '') + '">'
+      + '<div class="jr-top">'
+      + '<strong>Jobb ' + (i+1) + '</strong>'
+      + '<label><input type="radio" name="dagensJobb" value="' + i + '"' + (j.dagens?' checked':'') + '> Dagens jobb <span class="uk">/ Вакансія дня</span></label>'
+      + '<label><input type="checkbox" data-list="jobs" data-idx="' + i + '" data-key="sokt"' + (j.sokt?' checked':'') + '> Søkt! <span class="uk">/ Подано!</span></label>'
+      + '<span style="flex:1"></span>'
+      + '<button class="delbtn" onclick="removeJob(' + i + ')">Fjern</button>'
+      + '</div>'
+      + '<div class="frow">'
+      + '<div class="field"><label>Stilling <span class="uk">/ Посада</span></label><input type="text" data-list="jobs" data-idx="' + i + '" data-key="stilling" value="' + esc(j.stilling) + '" placeholder="Servit\u00F8r"></div>'
+      + '<div class="field"><label>Bedrift <span class="uk">/ Компанія</span></label><input type="text" data-list="jobs" data-idx="' + i + '" data-key="bedrift" value="' + esc(j.bedrift) + '" placeholder="Kaf\u00E9 Bryggekanten"></div>'
+      + '</div>'
+      + '<div class="field"><label>Lenke til annonsen <span class="uk">/ Посилання на оголошення</span></label><input type="url" data-list="jobs" data-idx="' + i + '" data-key="lenke" value="' + esc(j.lenke) + '" placeholder="https://www.finn.no/..."></div>'
+      + '<div class="field" style="margin-top:8px;"><label>Viktigste krav <span class="uk">/ Головні вимоги</span></label><input type="text" data-list="jobs" data-idx="' + i + '" data-key="krav" value="' + esc(j.krav) + '" placeholder="norsk A2, serviceinnstilt, helgejobb"></div>'
+      + '</div>';
+  });
+  c.innerHTML = html;
+}
+function copyJobs(btn){
+  var lines = ['Min jobbliste \u2013 Jobbs\u00F8k-dag (Briga HORECA)', ''];
+  state.jobs.forEach(function(j,i){
+    if (!(j.stilling || j.bedrift || j.lenke)) return;
+    lines.push((i+1) + '. ' + (j.stilling||'?') + (j.bedrift ? ' \u2013 ' + j.bedrift : '') + (j.dagens ? '  [DAGENS JOBB]' : ''));
+    if (j.lenke) lines.push('   Lenke: ' + j.lenke);
+    if (j.krav) lines.push('   Krav: ' + j.krav);
+    lines.push('   Status: ' + (j.sokt ? 'S\u00F8kt' : 'Ikke s\u00F8kt enn\u00E5'));
+    lines.push('');
+  });
+  copyString(lines.join('\n'), 'jobMsg');
+}
+
+/* ================= CV dynamic entries ================= */
+var ENTRY_DEFS = {
+  exp:  {fields:[{k:'per', l:'Periode', ph:'2018\u20132022', small:true},{k:'stil', l:'Stilling', ph:'Servit\u00F8r'},{k:'arb', l:'Arbeidsgiver, sted', ph:'Restaurant Lviv, Lviv, Ukraina'},{k:'opp', l:'Hva gjorde du? (1\u20132 linjer)', ph:'Serverte gjester, tok bestillinger, ansvar for kasse.', wide:true}], empty:{per:'',stil:'',arb:'',opp:''}},
+  utd:  {fields:[{k:'per', l:'Periode', ph:'2014\u20132018', small:true},{k:'navn', l:'Utdanning / skole', ph:'Fagutdanning i restaurantfag, Lviv'}], empty:{per:'',navn:''}},
+  kurs: {fields:[{k:'per', l:'\u00C5r', ph:'2026', small:true},{k:'navn', l:'Kurs / sertifikat', ph:'Norskkurs A2 (Briga) / Hygienekurs IK-mat'}], empty:{per:'',navn:''}},
+  friv: {fields:[{k:'per', l:'Periode', ph:'2023\u20132024', small:true},{k:'navn', l:'Hva og hvor', ph:'Frivillig p\u00E5 kj\u00F8kkenet, R\u00F8de Kors-kaf\u00E9en i Bergen'}], empty:{per:'',navn:''}}
+};
+function addEntry(list){
+  state.cv[list].push(JSON.parse(JSON.stringify(ENTRY_DEFS[list].empty)));
+  saveState(); renderEntries(list); renderCv();
+}
+function removeEntry(list, i){
+  state.cv[list].splice(i,1);
+  saveState(); renderEntries(list); renderCv();
+}
+function renderEntries(list){
+  var def = ENTRY_DEFS[list]; var c = document.getElementById('list-'+list); var html='';
+  state.cv[list].forEach(function(item,i){
+    html += '<div class="entrybox"><button class="delbtn" onclick="removeEntry(\'' + list + '\',' + i + ')">Fjern</button><div class="frow">';
+    def.fields.forEach(function(f){
+      if (f.wide){ html += '</div><div class="field">'; }
+      else { html += '<div class="field' + (f.small ? ' small' : '') + '">'; }
+      html += '<label>' + f.l + '</label><input type="text" data-list="' + list + '" data-idx="' + i + '" data-key="' + f.k + '" value="' + esc(item[f.k]||'') + '" placeholder="' + f.ph + '">';
+      html += f.wide ? '</div><div class="frow" style="display:none;">' : '</div>';
+    });
+    html += '</div></div>';
+  });
+  c.innerHTML = html;
+}
+function renderAllEntries(){ ['exp','utd','kurs','friv'].forEach(renderEntries); }
+
+/* ================= Previews ================= */
+function ph(text){ return '<p class="placeholder">' + text + '</p>'; }
+function renderCv(){
+  var el = document.getElementById('cvPreview'); var c = state.cv;
+  if (!c.navn){ el.innerHTML = ph('Forh\u00E5ndsvisning: CV-en din vises her n\u00E5r du skriver navnet ditt. <span class="uk">Попередній перегляд: ваше CV з\u02BCявиться тут, коли ви введете своє ім\u02BCя.</span>'); return; }
+  var html = '<h2 class="cv-name">' + esc(c.navn) + '</h2>';
+  var kontakt = [c.tlf, c.epost, c.adr].filter(Boolean).join(' \u2022 ');
+  if (kontakt) html += '<p class="cv-contact">' + esc(kontakt) + '</p>';
+  if (c.profil) html += '<h3 class="cv-h">Profil</h3><p>' + esc(c.profil) + '</p>';
+  function entries(list, title, fmt){
+    var rows = state.cv[list].filter(function(x){ return Object.keys(x).some(function(k){return (x[k]||'').trim();}); });
+    if (!rows.length) return '';
+    var h = '<h3 class="cv-h">' + title + '</h3>';
+    rows.forEach(function(x){ h += fmt(x); });
+    return h;
+  }
+  html += entries('exp', 'Arbeidserfaring', function(x){
+    return '<div class="entry"><span class="e-head">' + esc(x.stil||'') + (x.arb ? (x.stil?' \u2013 ':'') + esc(x.arb) : '') + '</span>'
+      + (x.per ? '<br><span class="e-sub">' + esc(x.per) + '</span>' : '')
+      + (x.opp ? '<br>' + esc(x.opp) : '') + '</div>';
+  });
+  html += entries('utd', 'Utdanning', function(x){
+    return '<div class="entry"><span class="e-head">' + esc(x.navn||'') + '</span>' + (x.per ? '<br><span class="e-sub">' + esc(x.per) + '</span>' : '') + '</div>';
+  });
+  html += entries('kurs', 'Kurs og sertifikater', function(x){
+    return '<div class="entry">' + esc(x.navn||'') + (x.per ? ' <span class="e-sub">(' + esc(x.per) + ')</span>' : '') + '</div>';
+  });
+  html += entries('friv', 'Frivillig arbeid', function(x){
+    return '<div class="entry">' + esc(x.navn||'') + (x.per ? ' <span class="e-sub">(' + esc(x.per) + ')</span>' : '') + '</div>';
+  });
+  if (c.sprak) html += '<h3 class="cv-h">Spr\u00E5k</h3><p>' + esc(c.sprak) + '</p>';
+  html += '<h3 class="cv-h">Referanser</h3><p>' + esc(c.ref || 'Oppgis p\u00E5 foresp\u00F8rsel.') + '</p>';
+  el.innerHTML = html;
+}
+function norskDato(){
+  var m = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+  var d = new Date(); return d.getDate() + '. ' + m[d.getMonth()] + ' ' + d.getFullYear();
+}
+function soknadParagraphs(){
+  var s = state.soknad; var apen = s.type === 'apen';
+  var paras = [];
+  paras.push({type:'date', text: (state.cv.adr ? state.cv.adr + ', ' : '') + norskDato()});
+  if (s.bedrift) paras.push({type:'bold', text: s.bedrift});
+  paras.push({type:'subject', text: apen ? '\u00C5pen s\u00F8knad \u2013 ' + (s.stilling||'') : 'S\u00F8knad p\u00E5 stilling som ' + (s.stilling||'')});
+  if (apen){
+    paras.push({type:'p', text:'Jeg skriver til dere fordi jeg \u00F8nsker \u00E5 jobbe som ' + (s.stilling||'\u2026') + (s.bedrift ? ' hos ' + s.bedrift : '') + '. Jeg vet at dere ikke har en utlyst stilling n\u00E5, men jeg vil gjerne bli vurdert hvis dere trenger folk.'});
+  } else {
+    paras.push({type:'p', text:'Jeg s\u00F8ker med dette p\u00E5 stillingen som ' + (s.stilling||'\u2026') + (s.bedrift ? ' hos ' + s.bedrift : '') + ', som jeg s\u00E5 p\u00E5 ' + (s.hvor||'finn.no') + '.'});
+  }
+  if (s.meg) paras.push({type:'p', text:s.meg});
+  if (s.star) paras.push({type:'p', text:s.star});
+  if (s.dem) paras.push({type:'p', text:s.dem});
+  paras.push({type:'p', text:'Vedlagt finner dere min CV. Jeg stiller gjerne til intervju, og dere kan kontakte meg n\u00E5r som helst.'});
+  paras.push({type:'sign', text:'Med vennlig hilsen', name: s.navn || ''});
+  return paras;
+}
+function renderSoknad(){
+  var el = document.getElementById('sPreview'); var s = state.soknad;
+  if (!s.navn && !s.stilling){ el.innerHTML = ph('Forh\u00E5ndsvisning: s\u00F8knaden settes sammen her mens du skriver. <span class="uk">Попередній перегляд: заявка складається тут під час введення.</span>'); return; }
+  var html = '';
+  soknadParagraphs().forEach(function(p){
+    if (p.type==='date') html += '<p style="text-align:right;">' + esc(p.text) + '</p>';
+    else if (p.type==='bold') html += '<p><strong>' + esc(p.text) + '</strong></p>';
+    else if (p.type==='subject') html += '<p style="margin-top:12px;"><strong>' + esc(p.text) + '</strong></p>';
+    else if (p.type==='sign') html += '<p style="margin-top:14px;">' + esc(p.text) + '<br><strong>' + esc(p.name) + '</strong></p>';
+    else html += '<p>' + esc(p.text) + '</p>';
+  });
+  el.innerHTML = html;
+}
+function renderEpost(){
+  var el = document.getElementById('epPreview'); var e = state.epost;
+  if (!e.navn && !e.stilling){ el.innerHTML = ph('Forh\u00E5ndsvisning: e-postteksten settes sammen her mens du skriver. <span class="uk">Попередній перегляд: текст листа складається тут під час введення.</span>'); return; }
+  var html = '<p><strong>Emne:</strong> S\u00F8knad p\u00E5 stilling som ' + esc(e.stilling||'\u2026') + '</p>';
+  html += '<p style="margin-top:12px;">Hei' + (e.kontakt ? ' ' + esc(e.kontakt) : '') + ',</p>';
+  html += '<p>Jeg skriver for \u00E5 s\u00F8ke p\u00E5 stillingen som ' + esc(e.stilling||'\u2026') + (e.bedrift ? ' hos ' + esc(e.bedrift) : '') + ', som jeg s\u00E5 p\u00E5 ' + esc(e.hvor||'finn.no') + '.</p>';
+  html += '<p>Vedlagt finner dere min CV og s\u00F8knad. Ta gjerne kontakt hvis dere har sp\u00F8rsm\u00E5l.</p>';
+  html += '<p>Jeg ser frem til \u00E5 h\u00F8re fra dere.</p>';
+  html += '<p>Med vennlig hilsen<br><strong>' + esc(e.navn||'') + '</strong>' + (e.tlf ? '<br>Tlf. ' + esc(e.tlf) : '') + '</p>';
+  el.innerHTML = html;
+}
+function renderManus(){
+  var el = document.getElementById('tlfPreview'); var t = state.tlf;
+  if (!t.navn && !t.stilling){ el.innerHTML = ph('Forh\u00E5ndsvisning: manuset ditt settes sammen her. <span class="uk">Попередній перегляд: ваш сценарій складається тут.</span>'); return; }
+  var html = '<p><strong>Mitt telefonmanus' + (t.bedrift ? ' \u2013 ' + esc(t.bedrift) : '') + '</strong></p>';
+  html += '<p><strong>1. Start:</strong> \u00ABHei! Mitt navn er ' + esc(t.navn||'\u2026') + '. Jeg ringer om stillingen som ' + esc(t.stilling||'\u2026') + '. Passer det \u00E5 snakke n\u00E5?\u00BB</p>';
+  html += '<p><strong>2. \u00C6rend:</strong> \u00ABJeg har sendt s\u00F8knad og CV. Jeg ville h\u00F8re om dere har mottatt den?\u00BB</p>';
+  html += '<p><strong>3. Vis motivasjon:</strong> \u00ABJeg er veldig motivert for jobben, og jeg kan begynne raskt.\u00BB</p>';
+  html += '<p><strong>4. Hvis du ikke forst\u00E5r:</strong> \u00ABKan du gjenta det? Kan du snakke litt saktere?\u00BB</p>';
+  html += '<p><strong>5. Avslutt:</strong> \u00ABTakk for praten \u2013 ha en fin dag!\u00BB</p>';
+  html += '<p style="margin-top:10px;"><em>Tips: Smil n\u00E5r du snakker \u2013 det h\u00F8res p\u00E5 stemmen! <span class="uk">Посміхайтеся під час розмови \u2013 це чути в голосі!</span></em></p>';
+  el.innerHTML = html;
+}
+function renderAllPreviews(){ renderCv(); renderSoknad(); renderEpost(); renderManus(); }
+
+/* ================= Copy / print ================= */
+function showMsg(id, text, ok){
+  var el = document.getElementById(id); if (!el) return;
+  el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err');
+  setTimeout(function(){ el.textContent=''; }, 3500);
+}
+function copyString(text, msgId){
+  function ok(){ showMsg(msgId, 'Kopiert!', true); }
+  function fail(){ fallbackCopy(text, ok, msgId); }
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok, fail); }
+  else fail();
+}
+function fallbackCopy(text, ok, msgId){
+  var ta = document.createElement('textarea'); ta.value = text;
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); ok(); } catch(e){ showMsg(msgId, 'Kopiering feilet \u2013 marker teksten manuelt.', false); }
+  document.body.removeChild(ta);
+}
+function copyText(previewId, msgId){
+  var el = document.getElementById(previewId);
+  if (el.querySelector('.placeholder')){ showMsg(msgId, 'Fyll ut feltene f\u00F8rst.', false); return; }
+  copyString(el.innerText, msgId);
+}
+function printArea(previewId){
+  var el = document.getElementById(previewId);
+  if (el.querySelector('.placeholder')) return;
+  var w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write('<html><head><title>Utskrift</title><style>'
+    + 'body{font-family:Arial,Helvetica,sans-serif;color:#1E2B31;line-height:1.5;max-width:720px;margin:40px auto;padding:0 20px;}'
+    + 'h2.cv-name{font-size:24px;color:#02708A;border-bottom:3px solid #018EAA;padding-bottom:6px;margin:0 0 4px;}'
+    + '.cv-contact{font-size:13px;color:#5A6B72;margin-bottom:14px;}'
+    + 'h3.cv-h{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#02708A;border-bottom:1px solid #ccc;margin:16px 0 6px;padding-bottom:2px;}'
+    + 'p{margin:5px 0;} .entry{margin:8px 0;} .e-head{font-weight:bold;} .e-sub{font-size:13px;color:#5A6B72;}'
+    + '</style></head><body>' + el.innerHTML + '</body></html>');
+  w.document.close(); w.focus();
+  setTimeout(function(){ w.print(); }, 300);
+}
+
+/* ================= DOCX export (lazy-loads library) ================= */
+function ensureDocx(cb, msgId){
+  if (window.docx){ cb(); return; }
+  showMsg(msgId, 'Laster Word-verkt\u00F8yet \u2026', true);
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js';
+  s.onload = function(){ cb(); };
+  s.onerror = function(){ showMsg(msgId, 'Fikk ikke lastet Word-verkt\u00F8yet. Sjekk internett \u2013 eller bruk \u00ABSkriv ut / PDF\u00BB.', false); };
+  document.head.appendChild(s);
+}
+function downloadBlob(blob, filename){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function safeName(s){ return (s||'dokument').replace(/[^a-zA-Z0-9\u00C0-\u017F\u0400-\u04FF _-]/g,'').replace(/\s+/g,'_'); }
+function dPar(opts){ return new docx.Paragraph(opts); }
+function dHead(text){ return new docx.Paragraph({ children:[new docx.TextRun({text:text, bold:true, color:'02708A', size:24, allCaps:true})], spacing:{before:240, after:80}, border:{bottom:{color:'BBDDE5', size:6, style:docx.BorderStyle.SINGLE}} }); }
+function dText(text, opts){ var o = opts||{}; o.text = text; return new docx.Paragraph({ children:[new docx.TextRun(o)], spacing:{after:80} }); }
+
+function downloadCvDocx(){
+  var c = state.cv;
+  if (!c.navn){ showMsg('cvMsg', 'Skriv navnet ditt f\u00F8rst.', false); return; }
+  ensureDocx(function(){
+    var children = [];
+    children.push(new docx.Paragraph({ children:[new docx.TextRun({text:c.navn, bold:true, size:48, color:'02708A'})], spacing:{after:40} }));
+    var kontakt = [c.tlf, c.epost, c.adr].filter(Boolean).join('  \u2022  ');
+    if (kontakt) children.push(dText(kontakt, {size:20, color:'5A6B72'}));
+    if (c.profil){ children.push(dHead('Profil')); children.push(dText(c.profil, {size:22})); }
+    function addEntries(list, title, fmt){
+      var rows = c[list].filter(function(x){ return Object.keys(x).some(function(k){return (x[k]||'').trim();}); });
+      if (!rows.length) return;
+      children.push(dHead(title));
+      rows.forEach(function(x){ fmt(x).forEach(function(p){ children.push(p); }); });
+    }
+    addEntries('exp', 'Arbeidserfaring', function(x){
+      var out = [];
+      var head = (x.stil||'') + (x.arb ? (x.stil ? ' \u2013 ' : '') + x.arb : '');
+      out.push(new docx.Paragraph({ children:[new docx.TextRun({text:head, bold:true, size:22})], spacing:{before:80, after:20} }));
+      if (x.per) out.push(dText(x.per, {size:20, color:'5A6B72', italics:true}));
+      if (x.opp) out.push(dText(x.opp, {size:22}));
+      return out;
+    });
+    addEntries('utd', 'Utdanning', function(x){
+      var out = [new docx.Paragraph({ children:[new docx.TextRun({text:x.navn||'', bold:true, size:22})], spacing:{before:80, after:20} })];
+      if (x.per) out.push(dText(x.per, {size:20, color:'5A6B72', italics:true}));
+      return out;
+    });
+    addEntries('kurs', 'Kurs og sertifikater', function(x){
+      return [dText((x.navn||'') + (x.per ? ' (' + x.per + ')' : ''), {size:22})];
+    });
+    addEntries('friv', 'Frivillig arbeid', function(x){
+      return [dText((x.navn||'') + (x.per ? ' (' + x.per + ')' : ''), {size:22})];
+    });
+    if (c.sprak){ children.push(dHead('Spr\u00E5k')); children.push(dText(c.sprak, {size:22})); }
+    children.push(dHead('Referanser')); children.push(dText(c.ref || 'Oppgis p\u00E5 foresp\u00F8rsel.', {size:22}));
+    var doc = new docx.Document({ styles:{ default:{ document:{ run:{ font:'Arial' } } } }, sections:[{ children: children }] });
+    docx.Packer.toBlob(doc).then(function(blob){
+      downloadBlob(blob, 'CV_' + safeName(c.navn) + '.docx');
+      showMsg('cvMsg', 'Word-filen er lastet ned.', true);
+    });
+  }, 'cvMsg');
+}
+function downloadSoknadDocx(){
+  var s = state.soknad;
+  if (!s.navn || !s.stilling){ showMsg('sMsg', 'Fyll ut navn og stilling f\u00F8rst.', false); return; }
+  ensureDocx(function(){
+    var children = [];
+    soknadParagraphs().forEach(function(p){
+      if (p.type==='date') children.push(new docx.Paragraph({ children:[new docx.TextRun({text:p.text, size:22})], alignment:docx.AlignmentType.RIGHT, spacing:{after:160} }));
+      else if (p.type==='bold') children.push(dText(p.text, {bold:true, size:22}));
+      else if (p.type==='subject') children.push(new docx.Paragraph({ children:[new docx.TextRun({text:p.text, bold:true, size:24})], spacing:{before:160, after:160} }));
+      else if (p.type==='sign'){
+        children.push(new docx.Paragraph({ children:[new docx.TextRun({text:p.text, size:22})], spacing:{before:200, after:40} }));
+        children.push(dText(p.name, {bold:true, size:22}));
+      }
+      else children.push(new docx.Paragraph({ children:[new docx.TextRun({text:p.text, size:22})], spacing:{after:140} }));
+    });
+    var doc = new docx.Document({ styles:{ default:{ document:{ run:{ font:'Arial' } } } }, sections:[{ children: children }] });
+    docx.Packer.toBlob(doc).then(function(blob){
+      downloadBlob(blob, 'Soknad_' + safeName(s.stilling) + '_' + safeName(s.navn) + '.docx');
+      showMsg('sMsg', 'Word-filen er lastet ned.', true);
+    });
+  }, 'sMsg');
+}
+
+/* ================= Init ================= */
+loadState();
+applyUk();
+renderJobs();
+renderAllEntries();
+refreshBindings();
+renderDone();
+renderAllPreviews();
+showPage(state.page && PAGES.indexOf(state.page) >= 0 ? state.page : 'start');
+</script>
+</body>
+</html>
